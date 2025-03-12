@@ -1,10 +1,9 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="fr" lang="fr">
+<!doctype html>
+<html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>marc ruetschi architecte epfl - sia<?php print $page->title !== 'home' ? ' : ' . $page->title : ''; ?></title>
-    <base href="http://www.ruetschi-architecte.ch/" />
+    <base href="http://ruetschi-architecte.orb.local/" />
 
     <meta name="author" content="Romain Ruetschi" />
     <meta name="copyright" content="Copyright, Marc Ruetschi, 2009" />
@@ -41,7 +40,6 @@ foreach( $page->fbMetas as $name => $content )
 ?>
 
     <link href="/styles.css" rel="stylesheet" type="text/css" charset="utf-8" />
-    <script type="text/javascript" charset="utf-8" src="js/menu.js"></script>
 </head>
 <body>
     <div id="container">
@@ -127,5 +125,16 @@ foreach( $page->fbMetas as $name => $content )
                 </script>
             </p>
         </div></div>
+        <script>
+            var initClass = "";
+
+            function showMenu(el) {
+                el.className = el.className == "act closed" ? "act open" : "open act";
+            }
+
+            function hideMenu(el) {
+                el.className = el.className == "act open" ? "act closed" : "closed";
+            }
+        </script>
 </body>
 </html>
