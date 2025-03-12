@@ -1,0 +1,67 @@
+# Ruetschi Architecte Website
+
+This is the modernized codebase for the Ruetschi Architecte website. The codebase has been
+updated to use modern PHP features and SQLite instead of the deprecated MySQL functions.
+
+## Modernization Changes
+
+1. Replaced deprecated MySQL functions with PDO and SQLite
+2. Added type declarations and return types for better code quality
+3. Updated HTML to be more semantic and accessible
+4. Improved security with prepared statements instead of string concatenation
+5. Added better error handling and user feedback
+6. Updated code style to follow modern PHP conventions
+
+## Migration from MySQL to SQLite
+
+### Prerequisites
+
+- PHP 7.4 or higher
+- SQLite3 extension enabled
+- PDO SQLite extension enabled
+
+### Steps to Migrate
+
+1. Make sure the SQLite PHP extension is enabled in your php.ini:
+   ```
+   extension=pdo_sqlite
+   extension=sqlite3
+   ```
+
+2. Create the data directory:
+   ```bash
+   mkdir -p data
+   chmod 755 data
+   ```
+
+3. Run the migration script to transfer data from MySQL to SQLite:
+   ```
+   php admin/migrate-to-sqlite.php
+   ```
+
+4. Verify the SQLite database was created in the `data/` directory.
+
+5. If you need to initialize a new empty SQLite database (without migrating data):
+   ```bash
+   cd data
+   sqlite3 ruetschi-architecte.db < init-sqlite.sql
+   ```
+
+### Database Structure
+
+The SQLite database has the following tables:
+
+- `CONCOURS`: Architecture competitions
+- `LIENS`: Links to external websites
+- `PAGES`: Content pages for the website
+- `REALISATIONS`: Completed architectural projects
+- `RELATIONS`: Routing relationships between URLs and content
+
+## Admin Panel
+
+The admin panel is located at `/admin/` and provides the following features:
+
+- List, add, edit and delete projects
+- List, add, edit and delete competitions
+- Manage content pages
+- Manage external links
