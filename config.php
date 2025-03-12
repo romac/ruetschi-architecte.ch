@@ -1,8 +1,5 @@
 <?php
 
-return array(
-    'host'     => 'localhost',
-    'db'       => 'ruetschi-architectecom',
-    'user'     => 'sysruetschi',
-    'password' => 'PiagoLupatif'
-);
+return [
+    'db_path' => __DIR__ . '/data/ruetschi-architecte.db'
+];
