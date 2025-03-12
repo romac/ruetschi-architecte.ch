@@ -1,70 +1,84 @@
 <?php
 
-require_once( '../classes/MySql.class.php' );
+require_once('../classes/SQLite.class.php');
 
-class Db extends MySql
+class Db extends SQLite
 {
-    
-    const HOST     = 'localhost';
-    const DATABASE = 'ruetschi-architectecom';
-    const USER     = 'sysruetschi';
-    const PASSWORD = 'PiagoLupatif';
+    /**
+     * Database file path
+     */
+    private static string $dbPath;
     
     /**
      * A reference to this class instance.
      *
-     * @var Db object.
+     * @var Db|null
      */
-    private static $_instance = NULL;
+    private static ?Db $_instance = null;
 
     /**
      * Creates or returns the only instance of the Db class.
      *
      * @return Db the only instance of the Db class.
      */
-    public static function getInstance()
+    public static function getInstance(): Db
     {
-        if( !is_object( self::$_instance ) ) {
+        if (!is_object(self::$_instance)) {
+            $config = require_once('../config.php');
+            self::$dbPath = $config['db_path'];
             
-            self::$_instance = new self(
-                self::HOST,
-                self::DATABASE,
-                self::USER,
-                self::PASSWORD
-            );
+            // Create data directory if it doesn't exist
+            $dataDir = dirname(self::$dbPath);
+            if (!is_dir($dataDir)) {
+                mkdir($dataDir, 0755, true);
+            }
             
-            self::$_instance->query( 'SET NAMES UTF8' );
+            self::$_instance = new self(self::$dbPath);
         }
         
         return self::$_instance;
     }
     
-    public function slug( $str )
+    /**
+     * Convert a string to a URL-friendly slug
+     * 
+     * @param string $str Input string
+     * @return string URL-friendly slug
+     */
+    public function slug(string $str): string
     {
-        setlocale( LC_ALL, 'fr_CH' );
+        // Set locale for transliteration
+        setlocale(LC_ALL, 'fr_CH.UTF-8');
         
+        // Replace spaces and quotes
         $str = str_replace(
-            array(
-                ' ',
-                '\'',
-                '"'
-            ),
-            array(
-                '-',
-                '',
-                ''
-            ),
+            [' ', '\'', '"'],
+            ['-', '', ''],
             $str
         );
         
-        $str = iconv( 'UTF-8', 'ASCII//TRANSLIT', mb_strtolower( $str, 'UTF-8' ) );
+        // Convert to lowercase and transliterate special characters
+        $str = mb_strtolower($str, 'UTF-8');
+        $str = transliterator_transliterate('Any-Latin; Latin-ASCII', $str);
         
-        return $str;
+        // Remove any remaining non-alphanumeric characters except hyphens
+        $str = preg_replace('/[^a-z0-9\-]/', '', $str);
+        
+        // Remove multiple consecutive hyphens
+        $str = preg_replace('/-+/', '-', $str);
+        
+        return trim($str, '-');
     }
     
-    public function freeResult( $res )
+    /**
+     * Free a result set (compatibility method, not needed with PDO)
+     * 
+     * @param PDOStatement $stmt PDO statement
+     * @return bool Always true
+     */
+    public function freeResult(PDOStatement $stmt): bool
     {
-        return mysql_free_result( $res );
+        $stmt->closeCursor();
+        return true;
     }
-    
 }
