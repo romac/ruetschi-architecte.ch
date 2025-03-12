@@ -40,16 +40,15 @@ class Page
         
         if( $this->table === 'PAGES' ) {
                 
-            $content = $this->sql->select( $this->table, 'ALL', 'WHERE `id_page` = \'1\'' );
+            $content = $this->sql->select( $this->table, 'ALL', 'WHERE id_page = \'1\'' );
             
-            if( !@mysql_num_rows( $content ) )
+            if( $this->sql->rowCount($this->table, 'id_page = \'1\'') == 0 )
             {
                 $this->_404();
             }
             else
             {
-                
-                $content = @mysql_fetch_assoc( $content );
+                $content = $this->sql->fetchAssoc( $content );
                 
                 $this->title   = $content[ 'title' ];
                 $this->content = $content[ 'content' ];
@@ -66,7 +65,7 @@ class Page
             
             $this->content .= '<div style="height: 15px">&nbsp;</div>' . "\n";
             
-            while( $row = @mysql_fetch_assoc( $res ) ) {
+            while( $row = $this->sql->fetchAssoc( $res ) ) {
                 
                 $this->content .= '<div class="link_item">' . "\n"
                                 . '<div class="left_side">' . "\n"
@@ -97,8 +96,8 @@ class Page
                 
                 $id = ( $this->table === 'REALISATIONS' ) ? 2 : ( ( $this->table === 'CONCOURS' ) ? 3 : 1 );
                 
-                $content = $this->sql->select( 'PAGES', 'ALL', 'WHERE `id_page` = \'' . $id . '\'' );
-                $content = @mysql_fetch_assoc( $content );
+                $content = $this->sql->select( 'PAGES', 'ALL', 'WHERE id_page = \'' . $id . '\'' );
+                $content = $this->sql->fetchAssoc( $content );
                 
                 $this->title   = $content[ 'title' ];
                 $this->content = $content[ 'content' ];
@@ -106,20 +105,21 @@ class Page
                 return 1;
             }
             
-            $id = @mysql_fetch_assoc( $this->sql->select( 'RELATIONS', 'id_record', 'WHERE `url` = \'' . $this->id . '\' '
-                . 'AND `page` = \'' . strtolower( $this->table ) . '\'') );
+            $result = $this->sql->select( 'RELATIONS', 'id_record', 'WHERE url = \'' . $this->id . '\' '
+                . 'AND page = \'' . strtolower( $this->table ) . '\'');
+            $id = $this->sql->fetchAssoc($result);
 
             $id = $id[ 'id_record' ];
 
-            $content = $this->sql->select( $this->table, 'ALL', 'WHERE `id_' . strtolower( $this->table ) . '` = \'' . $id . '\'' );
+            $content = $this->sql->select( $this->table, 'ALL', 'WHERE id_' . strtolower( $this->table ) . ' = \'' . $id . '\'' );
                 
-            if( !@mysql_num_rows( $content ) ) {
+            if( $this->sql->rowCount($this->table, 'id_' . strtolower( $this->table ) . ' = \'' . $id . '\'') == 0 ) {
                 
                 $this->_404();
                 
             } else {
                 
-                $content = @mysql_fetch_assoc( $content );
+                $content = $this->sql->fetchAssoc( $content );
                 
                 $this->title = $content[ 'short_title' ];
                 
@@ -135,8 +135,8 @@ class Page
                 $this->fbMetas[ 'og:description' ] = strip_tags( $content[ 'description' ] );
                 $this->fbMetas[ 'og:image' ]       = 'http://www.ruetschi-architecte.ch/images/' . $content[ 'image_url' ];
                 
-                $content = $this->sql->select( 'PAGES', '`title`', 'WHERE `url` = \'' . $this->pageName . '\'' );
-                $content = @mysql_fetch_assoc( $content );
+                $content = $this->sql->select( 'PAGES', 'title', 'WHERE url = \'' . $this->pageName . '\'' );
+                $content = $this->sql->fetchAssoc( $content );
                 
                 $this->title = $content[ 'title' ] . ' - '. $this->title;
             }

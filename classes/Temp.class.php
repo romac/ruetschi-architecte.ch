@@ -5,6 +5,7 @@ class Temp
 
     private $_page     = array();
     private $_config   = array();
+    private $_pageName = '';
     private $_tempFile = '';
 
     /**

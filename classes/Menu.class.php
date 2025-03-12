@@ -52,7 +52,7 @@ class Menu
     {
         $res = $this->sql->select( 'REALISATIONS', 'ALL', 'ORDER BY id_realisations DESC' );
         
-        while( $row = mysql_fetch_assoc( $res ) ) {
+        while( $row = $this->sql->fetchAssoc( $res ) ) {
             
             $this->realisations .= str_repeat( "\t", 6 ) . '<li><a href="/realisations/' . $this->urlEncode( $row[ 'short_title' ] ) . '/">' . $row[ 'short_title' ] . '</a></li>' . "\n";
         }
@@ -62,7 +62,7 @@ class Menu
     {
         $res = $this->sql->select( 'CONCOURS', 'ALL', 'ORDER BY id_concours DESC LIMIT 0,30' );
         
-        while( $row = mysql_fetch_assoc( $res ) ) {
+        while( $row = $this->sql->fetchAssoc( $res ) ) {
             
             $this->concours .= str_repeat( "\t", 6 ) . '<li><a href="/concours/' . $this->urlEncode( $row[ 'short_title' ] ) . '/">' . $row[ 'short_title' ] . '</a></li>' . "\n";
         }
