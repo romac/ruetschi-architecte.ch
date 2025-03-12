@@ -1,178 +1,117 @@
 <?php
+error_reporting(E_ALL | E_STRICT);
 
-error_reporting( E_ALL | E_STRICT );
-
-require_once( 'db.inc.php' );
+require_once('db.inc.php');
 
 $db = Db::getInstance();
 
-// $db->delete( 'RELATIONS', 'url = \'cite-du-genevrier\'' );
-// $db->delete( 'REALISATIONS', 'short_title = \'Cité du Genévrier\'' );
-// 
-// $res = $db->select( 'REALISATIONS', '*' );
-// while( $row = $db->fetchAssoc( $res ) ) print_r( $row );
-// 
-// 
-// die();
-
-$types = array(
+$types = [
     'realisations',
     'concours'
-);
+];
 
-$type = ( !empty( $_GET[ 'type' ] ) ) ? $_GET[ 'type' ] : '';
+$type = (!empty($_GET['type'])) ? $_GET['type'] : '';
 
-if( !in_array( $type, $types, true ) || ( empty( $_GET[ 'id' ] ) && empty( $_POST[ 'id' ] ) ) )
-{
-    header( 'Location: index.php' );
+if (!in_array($type, $types, true) || (empty($_GET['id']) && empty($_POST['id']))) {
+    header('Location: index.php');
+    exit;
 }
 
-$id      = !empty( $_GET[ 'id' ] ) ? $_GET[ 'id' ] : $_POST[ 'id' ];
+$id = !empty($_GET['id']) ? (int)$_GET['id'] : (int)$_POST['id'];
 
-
-$res = Db::getInstance()->select(
-    strtoupper( $type ),
-    '*',
-    'WHERE id_' . $type . ' = ' . intval( $id ) . ' LIMIT 1'
+// Use prepared statement for the select query
+$res = $db->query(
+    "SELECT * FROM \"" . strtoupper($type) . "\" WHERE id_" . $type . " = ? LIMIT 1",
+    [$id]
 );
 
-$row = Db::getInstance()->fetchAssoc( $res );
+$row = $db->fetchAssoc($res);
 
-mysql_free_result( $res );
+// Close the cursor
+$db->freeResult($res);
 
-$__type  = $type;
-$__short = $row[ 'short_title' ];
-$__long  = $row[ 'long_title' ];
-$__desc  = $row[ 'description' ];
-$__image = $row[ 'image_url' ];
-
-if( !empty( $_POST[ 'type' ] )  && !empty( $_POST[ 'short' ] ) && !empty( $_POST[ 'long' ] ) && !empty( $_POST[ 'desc' ] ) ) {
-    
-    $__type  = $_POST[ 'type' ];
-    $__short = $_POST[ 'short' ];
-    $__long  = $_POST[ 'long' ];
-    $__desc  = $_POST[ 'desc' ];
-    $__image = $_POST[ 'image' ];
-    
-    $table    = strtoupper( $__type );
-    $toUpdate = array( 
-        'short_title' => mysql_real_escape_string( $__short ),
-        'long_title'  => mysql_real_escape_string( $__long ),
-        'description' => mysql_real_escape_string( $__desc ),
-        'image_url'   => mysql_real_escape_string( $__image )
+// If form was submitted, delete the project
+if (isset($_POST['confirm']) && $_POST['confirm'] === 'yes') {
+    // First delete from the main table
+    $db->delete(
+        strtoupper($type),
+        'id_' . $type . ' = ?',
+        [$id]
     );
     
-    $db->update( $table, $toUpdate, '`id_' . strtolower( $type ) . '` = \'' . $id . '\'' );
+    // Then delete from RELATIONS table
+    $db->delete(
+        'RELATIONS',
+        'id_record = ? AND page = ?',
+        [$id, $type]
+    );
+    
+    // Redirect after successful deletion
+    header("Location: index.php?deleted=1");
+    exit;
 }
 
+// Prepare data for display
+$__type  = $type;
+$__short = $row['short_title'] ?? '';
+$__long  = $row['long_title'] ?? '';
+$__desc  = $row['description'] ?? '';
+$__image = $row['image_url'] ?? '';
 ?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html>
     <head>
         <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
-        <title>Ruetschi — Admin : <?php print ucfirst( $type ); ?></title>
+        <title>Ruetschi — Admin : Delete <?php echo ucfirst($type); ?></title>
         <style type="text/css">
-            /* <![CDATA[ */
-            
-            BODY {
-                font-family: Helvetica;
+            .project-details {
+                margin: 20px 0;
+                padding: 15px;
+                background-color: #f5f5f5;
+                border: 1px solid #ddd;
             }
             
-            INPUT[type="text"] {
-                width: 416px;
-                padding-left: 5px;
-                padding-top: 2px;
-                padding-bottom: 2px;
+            .project-details h2 {
+                margin-top: 0;
             }
             
-            SELECT {
-                width: 424px;
-            }
-            
-            TEXTAREA {
-                width: 410px;
-                padding: 5px;
-            }
-            
-            TEXTAREA, INPUT, SELECT {
-                border: 1px solid #ccc;
-            }
-            
-            TEXTAREA:focus, INPUT:focus, SELECT:focus {
-                border-color: red;
-            }
-            
-            OPTION {
-                border: 0px;
-            }
-            
-            LEGEND {
+            .warning {
+                color: #c00;
                 font-weight: bold;
             }
             
-            FIELDSET {
-                border: 0px;
-                margin-bottom: 10px;
+            .buttons {
+                margin-top: 20px;
             }
             
-            INPUT[type="submit"] {
-                width: 100px;
-                margin-left: 140px;
+            .buttons button {
+                padding: 5px 15px;
+                margin-right: 10px;
             }
-            
-            TD {
-                width: auto;
-            }
-            
-            LABEL {
-                display: block;
-                width: 120px;
-            }
-            
-            /* ]]> */
         </style>
     </head>
     <body>
-        <h1><?php print ucfirst( $type ); ?></h1>
-        <form action="" method="post" accept-charset="utf-8">
-            <input type="hidden" name="type" value="<?php print $type; ?>" />
-            <fieldset>
-                <table>
-                    <tr>
-                        <td>
-                            <label>Short Title</label>
-                        </td>
-                        <td>
-                            <input type="text" name="short" value="<?php print $__short; ?>" />
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <label>Long Title</label>
-                        </td>
-                        <td>
-                            <input type="text" name="long" value="<?php print $__long; ?>" />
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <label>Image URL</label>
-                        </td>
-                        <td>
-                            <input type="text" name="image" value="<?php print $__image; ?>" />
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <label>Description</label>
-                        </td>
-                        <td>
-                            <textarea name="desc" value="" cols="50" rows="15"><?php print $__desc; ?></textarea>
-                        </td>
-                    </tr>
-                </table>
-            </fieldset>
-            <input type="submit" value="Update" />
+        <h1>Delete <?php echo ucfirst($type); ?></h1>
+        
+        <div class="project-details">
+            <h2><?php echo htmlspecialchars($__short); ?></h2>
+            <h3><?php echo htmlspecialchars($__long); ?></h3>
+            <p><?php echo nl2br(htmlspecialchars($__desc)); ?></p>
+            <?php if (!empty($__image)): ?>
+            <p>Image: <?php echo htmlspecialchars($__image); ?></p>
+            <?php endif; ?>
+        </div>
+        
+        <p class="warning">Are you sure you want to delete this <?php echo $type; ?>? This action cannot be undone.</p>
+        
+        <form action="<?php echo $_SERVER['PHP_SELF'] . '?type=' . $type; ?>" method="post">
+            <input type="hidden" name="id" value="<?php echo (int)$id; ?>" />
+            <input type="hidden" name="confirm" value="yes" />
+            
+            <div class="buttons">
+                <button type="submit">Yes, Delete</button>
+                <a href="index.php"><button type="button">Cancel</button></a>
+            </div>
         </form>
     </body>
 </html>
