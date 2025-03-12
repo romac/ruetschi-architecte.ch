@@ -1,0 +1,232 @@
+/* CSS Styles */
+
+/* Bleu: # 39F; */
+
+BODY {
+	background-color: #222;
+	color: #CCC;
+	text-shadow: 0px 0px 0px #000;
+  font-family: Museo Sans, Helvetica, Arial, Verdana, sans-serif;
+  /* font-weight: 300; */
+	margin-top: 0px;
+	margin-left: 0px;
+	font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-shadow: 1px 1px 1px rgba(0,0,0,0.004);
+}
+	
+A, A:link, A:visited {
+	color: #CCC;
+	text-decoration: underline;
+	background-color: inherit;
+}
+
+A:hover {
+	color: #5A96A2;
+	text-decoration: none;
+	background-color: inherit;
+}
+
+STRONG {
+	font-weight: 400;
+}
+
+	
+DIV#container {
+	width: 950px;
+	margin: 30px auto 0px auto;
+}
+
+DIV#header {
+	position: static;
+	background: no-repeat url( "./images/head.jpg" ) top left;
+	margin-top: 0px;
+	height: 70px;
+	width: 930px;
+}
+
+#title H1 {
+	font-size: 27px;
+	font-weight: normal;
+	letter-spacing: 6px;
+	margin-top: 10px;
+	margin-bottom: 10px;
+}
+
+DIV#content {
+    line-height: 1.5;
+	clear: both;
+	margin-top: 20px;
+	border-bottom: #5A96A2 solid 2px;
+	border-top: #5A96A2 solid 2px;
+	height: auto;
+	width: 930px;
+	font-size: 16px;
+	z-index: 1;
+	padding-top: 15px;
+	padding-bottom: 20px;
+}
+
+DIV#footer {
+	height: 35px;
+	margin-top: 10px;
+	vertical-align: middle;
+	font-size: 15px;
+	/* letter-spacing: 1px; */
+}
+
+DIV#menu {
+	height: auto;
+	overflow: hidden;
+	margin-top: 8px;
+}
+
+#menu UL {
+	margin: 0px;
+	padding: 0px;
+	height: auto;
+	list-style-type: none;
+}
+
+#menu UL LI {
+	float: left;
+	margin: 0px;
+	padding: 0px;
+	height: 22px;
+	width: 232px;
+	text-align: center;
+	/*border-right: 1px solid #999;*/
+	cursor: pointer;
+	line-height: 23px;
+}
+
+#menu UL LI.first {
+	/*border-left: 1px solid #999;*/
+}
+
+#menu UL LI A, #menu UL LI SPAN {
+	display: block;
+	width: 232px;
+	height: 100%;
+	text-decoration: none;
+	/* letter-spacing: 1px; */
+	font-size: 16px;
+	color: #CCC;
+}
+
+#menu UL LI.act A, #menu UL LI.act SPAN {
+	background-color: #333;
+}
+
+#menu UL LI A:hover, #menu UL LI SPAN:hover {
+	background-color: #333;
+}
+
+/* Sub menu */
+#menu UL LI UL.submenu {
+	position: absolute;
+	z-index: 99;
+	background-color: #333;
+	height: auto;
+	width: 232px;
+	display: none;
+}
+
+#menu UL LI.closed UL.submenu {
+	display: none;
+}
+
+#menu UL LI.open UL.submenu {
+	display: block;
+}
+
+#menu UL LI UL.submenu LI {
+	clear: both;
+	border-right: 1px solid #333;
+	width: 232px;
+	margin-bottom: 5px;
+}
+
+#menu UL LI UL.submenu LI A {
+	font-size: 15px;
+	width: 232px;
+}
+
+#menu UL LI UL.submenu LI A:hover {
+	color: #5A96A2 !important;
+}
+
+#menu UL LI UL.submenu LI.sub_first {
+	height: 10px;
+}
+
+/* Fin Menu */
+
+
+H2 {
+	font-weight: normal;
+	text-transform: uppercase;
+	font-size: 16px;
+	letter-spacing: 2px;
+}
+
+IMG#illus {
+	width: 930px;
+}
+
+#description {
+  /* letter-spacing: 1px; */
+	margin-top: 10px;
+	margin-bottom: 10px;
+}
+
+TABLE {
+	margin-bottom: 15px;
+}
+
+TD > p:first-child {
+	margin-top: 0px;
+}
+
+DIV.link_item {
+  position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	margin-top: 10px;
+	border-bottom: 1px solid #666;
+	z-index: -200;
+}
+
+DIV.link_item IMG {
+	float: left;
+	margin-bottom: 10px;
+}
+
+H3 {
+	float: left;
+	font-size: 16px;
+	font-weight: normal;
+	margin-left: 10px;
+	margin-top: 0px;
+}
+
+DIV.left_side {
+	z-index: -200;
+	float: left;
+	width: 495px;
+	height: 100%;
+	overflow: hidden;
+}
+
+DIV.right_side {
+	float: right;
+	text-align: right;
+  font-size: 0.9em;
+  padding-top: 24px;
+}
+
+#fbLikeButton {
+    margin-bottom: 10px;
+}

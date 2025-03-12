@@ -1,0 +1,36 @@
+/* <![CDATA[ */
+
+#control {
+    text-align: right;
+    font-size: 1.5em;
+    margin-right: 90px;
+}
+
+#project {
+    margin   : 0;
+    width    : 820px;
+    height   : 550px;
+    overflow : auto;
+}
+
+.project {
+    margin   : 0;
+    width    : 820px;
+    height   : 550px;
+    overflow : auto;
+}
+
+.slide {
+    margin     : 0;
+    width      : 800px; /* reduce by 20 pixels to avoid horizontal scroll */
+    height     : 550px;
+    list-style : none;
+}
+
+.slide SPAN {
+    display: block;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+/* ]]> */
