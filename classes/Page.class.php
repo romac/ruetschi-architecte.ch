@@ -109,8 +109,6 @@ class Page
                 . 'AND page = \'' . strtolower( $this->table ) . '\' LIMIT 1');
             $id = $this->sql->fetchAssoc($result);
 
-            var_dump($id);
-
             $id = $id[ 'id_record' ];
 
             $content = $this->sql->select( $this->table, 'ALL', 'WHERE id_' . strtolower( $this->table ) . ' = \'' . $id . '\'' );

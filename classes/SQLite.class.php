@@ -57,8 +57,6 @@ class SQLite
             $query .= " $clause";
         }
 
-        echo $query . PHP_EOL;
-
         try {
             $stmt = $this->pdo->query($query);
             return $stmt;
