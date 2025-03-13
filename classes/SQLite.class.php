@@ -14,7 +14,7 @@ class SQLite
      * @var PDO Database connection
      */
     private $pdo = null;
-    
+
     /**
      * SQLite Database Connection
      *
@@ -29,15 +29,15 @@ class SQLite
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]);
-            
+
             // Enable foreign keys support
             $this->pdo->exec('PRAGMA foreign_keys = ON');
-            
+
         } catch (PDOException $e) {
             die("Database connection failed: " . $e->getMessage());
         }
     }
-    
+
     /**
      * Select Query
      *
@@ -51,12 +51,14 @@ class SQLite
     public function select(string $table, string $fields, string $clause = ''): PDOStatement
     {
         $fields = ($fields == 'ALL') ? '*' : $fields;
-        
+
         $query = "SELECT $fields FROM \"$table\"";
         if ($clause) {
             $query .= " $clause";
         }
-        
+
+        echo $query . PHP_EOL;
+
         try {
             $stmt = $this->pdo->query($query);
             return $stmt;
@@ -79,13 +81,13 @@ class SQLite
     {
         $columns = implode(', ', array_keys($data));
         $placeholders = implode(', ', array_fill(0, count($data), '?'));
-        
+
         $query = "INSERT INTO \"$table\" ($columns) VALUES ($placeholders)";
-        
+
         if ($debug) {
             echo $query . PHP_EOL;
         }
-        
+
         try {
             $stmt = $this->pdo->prepare($query);
             $stmt->execute(array_values($data));
@@ -109,14 +111,14 @@ class SQLite
     public function update(string $table, array $data, string $whereClause, array $whereParams = []): int
     {
         $setParts = [];
-        
+
         foreach ($data as $column => $value) {
             $setParts[] = "$column = ?";
         }
-        
+
         $setClause = implode(', ', $setParts);
         $query = "UPDATE \"$table\" SET $setClause WHERE $whereClause";
-        
+
         try {
             $stmt = $this->pdo->prepare($query);
             $values = array_merge(array_values($data), $whereParams);
@@ -131,7 +133,7 @@ class SQLite
      * Delete Query
      *
      * Execute a SQLite DELETE query with prepared statements
-     * 
+     *
      * @param string $table Table name
      * @param string $whereClause WHERE clause without the "WHERE" keyword
      * @param array $params Values for placeholders
@@ -140,7 +142,7 @@ class SQLite
     public function delete(string $table, string $whereClause, array $params = []): int
     {
         $query = "DELETE FROM \"$table\" WHERE $whereClause";
-    
+
         try {
             $stmt = $this->pdo->prepare($query);
             $stmt->execute($params);
@@ -149,7 +151,7 @@ class SQLite
             die("Delete query failed: " . $e->getMessage());
         }
     }
-    
+
     /**
      * Execute a custom query with prepared statements
      *
@@ -171,7 +173,7 @@ class SQLite
             die("Query failed: " . $e->getMessage());
         }
     }
-    
+
     /**
      * Get the PDO connection object
      *
@@ -181,7 +183,7 @@ class SQLite
     {
         return $this->pdo;
     }
-    
+
     /**
      * Fetch the next row from a result set
      *
@@ -192,7 +194,7 @@ class SQLite
     {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
-    
+
     /**
      * Get the total number of rows in a result set
      *
@@ -204,11 +206,11 @@ class SQLite
     public function rowCount(string $table, string $whereClause = '', array $params = []): int
     {
         $query = "SELECT COUNT(*) as count FROM \"$table\"";
-        
+
         if ($whereClause) {
             $query .= " WHERE $whereClause";
         }
-        
+
         try {
             $stmt = $this->pdo->prepare($query);
             $stmt->execute($params);
