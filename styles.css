@@ -1,3 +1,4 @@
+/* Base styles */
 body {
   background-color: #222;
   color: #ccc;
@@ -8,13 +9,13 @@ body {
     arial,
     verdana,
     sans-serif;
-  /* font-weight: 300; */
-  margin-top: 0px;
-  margin-left: 0px;
+  margin: 0;
+  padding: 0;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.004);
+  line-height: 1.5;
 }
 
 a,
@@ -35,25 +36,31 @@ strong {
   font-weight: 400;
 }
 
+/* Container - make fluid */
 div#container {
-  width: 950px;
+  width: 100%;
+  max-width: 950px;
   margin: 30px auto 0px auto;
+  padding: 0 15px;
+  box-sizing: border-box;
 }
 
 div#header {
   position: static;
   background: no-repeat url("./images/head.jpg") top left;
+  background-size: contain;
   margin-top: 0px;
   height: 70px;
-  width: 930px;
+  width: 100%;
+  max-width: 930px;
 }
 
 #title h1 {
-  font-size: 27px;
+  font-size: 1.7rem;
   font-weight: normal;
   letter-spacing: 6px;
-  margin-top: 10px;
-  margin-bottom: 10px;
+  margin: 10px 0;
+  word-wrap: break-word;
 }
 
 div#content {
@@ -63,25 +70,28 @@ div#content {
   border-bottom: #5a96a2 solid 2px;
   border-top: #5a96a2 solid 2px;
   height: auto;
-  width: 930px;
+  width: 100%;
+  max-width: 930px;
   font-size: 16px;
   z-index: 1;
-  padding-top: 15px;
-  padding-bottom: 20px;
+  padding: 15px 0 20px 0;
+  box-sizing: border-box;
 }
 
 div#footer {
-  height: 35px;
+  height: auto;
   margin-top: 10px;
   vertical-align: middle;
   font-size: 15px;
-  /* letter-spacing: 1px; */
+  padding: 10px 0;
 }
 
+/* Menu styling - fixed */
 div#menu {
   height: auto;
-  overflow: hidden;
+  overflow: visible;
   margin-top: 8px;
+  width: 100%;
 }
 
 #menu ul {
@@ -89,33 +99,36 @@ div#menu {
   padding: 0px;
   height: auto;
   list-style-type: none;
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
 #menu ul li {
-  float: left;
-  margin: 0px;
-  padding: 0px;
+  margin: 0;
+  padding: 0;
   height: 22px;
-  width: 232px;
   text-align: center;
-  /*border-right: 1px solid #999;*/
   cursor: pointer;
   line-height: 23px;
+  flex: 1 1 auto;
+  position: relative;
 }
 
 #menu ul li.first {
-  /*border-left: 1px solid #999;*/
+  /* Preserve original style */
 }
 
 #menu ul li a,
 #menu ul li span {
   display: block;
-  width: 232px;
+  width: 100%;
   height: 100%;
   text-decoration: none;
-  /* letter-spacing: 1px; */
   font-size: 16px;
   color: #ccc;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 #menu ul li.act a,
@@ -128,7 +141,7 @@ div#menu {
   background-color: #333;
 }
 
-/* sub menu */
+/* Sub menu - fixed implementation */
 #menu ul li ul.submenu {
   position: absolute;
   z-index: 99;
@@ -136,6 +149,8 @@ div#menu {
   height: auto;
   width: 232px;
   display: none;
+  flex-direction: column;
+  left: 0;
 }
 
 #menu ul li.closed ul.submenu {
@@ -151,6 +166,8 @@ div#menu {
   border-right: 1px solid #333;
   width: 232px;
   margin-bottom: 5px;
+  flex: none;
+  height: auto;
 }
 
 #menu ul li ul.submenu li a {
@@ -166,8 +183,7 @@ div#menu {
   height: 10px;
 }
 
-/* fin menu */
-
+/* Content styling */
 h2 {
   font-weight: normal;
   text-transform: uppercase;
@@ -176,23 +192,26 @@ h2 {
 }
 
 img#illus {
-  width: 930px;
+  width: 100%;
+  max-width: 930px;
+  height: auto;
 }
 
 #description {
-  /* letter-spacing: 1px; */
-  margin-top: 10px;
-  margin-bottom: 10px;
+  margin: 10px 0;
 }
 
+/* Table responsiveness */
 table {
   margin-bottom: 15px;
+  width: 100%;
 }
 
 td > p:first-child {
   margin-top: 0px;
 }
 
+/* Link items */
 div.link_item {
   position: relative;
   width: 100%;
@@ -200,12 +219,14 @@ div.link_item {
   overflow: hidden;
   margin-top: 10px;
   border-bottom: 1px solid #666;
-  z-index: -200;
+  z-index: 1;
 }
 
 div.link_item img {
   float: left;
   margin-bottom: 10px;
+  max-width: 100%;
+  height: auto;
 }
 
 h3 {
@@ -216,10 +237,12 @@ h3 {
   margin-top: 0px;
 }
 
+/* Responsive layout for left/right sides */
 div.left_side {
-  z-index: -200;
+  z-index: 1;
   float: left;
-  width: 500px;
+  width: 100%;
+  max-width: 500px;
   height: 100%;
   overflow: hidden;
 }
@@ -233,4 +256,91 @@ div.right_side {
 
 #fblikebutton {
   margin-bottom: 10px;
+}
+
+/* Medium screens adjustments */
+@media (max-width: 950px) {
+  div#container {
+    margin-top: 15px;
+  }
+
+  #title h1 {
+    font-size: 1.5rem;
+    letter-spacing: 4px;
+  }
+
+  /* Menu responsive adjustments */
+  #menu ul {
+    display: block;
+  }
+
+  #menu ul li {
+    float: none;
+    width: 100%;
+    height: auto;
+    margin-bottom: 5px;
+  }
+
+  #menu ul li a,
+  #menu ul li span {
+    width: 100%;
+    padding: 5px 0;
+  }
+
+  #menu ul li ul.submenu {
+    position: static;
+    width: 100%;
+  }
+
+  #menu ul li ul.submenu li {
+    width: 100%;
+  }
+
+  #menu ul li ul.submenu li a {
+    width: 100%;
+  }
+}
+
+/* Small screens adjustments */
+@media (max-width: 480px) {
+  #title h1 {
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+  }
+
+  div#header {
+    height: 50px;
+  }
+
+  /* Table responsiveness for very small screens */
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  td[rowspan] {
+    display: block;
+  }
+
+  tr {
+    margin-bottom: 15px;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  div.left_side,
+  div.right_side {
+    float: none;
+    width: 100%;
+    max-width: 100%;
+    text-align: left;
+    padding-top: 10px;
+  }
 }
