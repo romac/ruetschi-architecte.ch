@@ -105,26 +105,8 @@ foreach( $page->fbMetas as $name => $content )
 
         </div>
 
-        <div id="footer">
-            <p>
-                Marc Ruetschi SA | Av. de l'Eglise-Anglaise 2 | 1006 Lausanne | Tél. +4121/6016090 | Fax. +4121/6016091 |
-                <script type="text/javascript">
-                // <![CDATA[
-                document.write(
-                    'znep\056ehrgfpuv\100oyhrjva\056pu'.replace(
-                        /[a-zA-Z]/g,
-                        function( c )
-                        {
-                            return String.fromCharCode(
-                                ( c <= 'Z' ? 90 : 122 ) >= ( c = c.charCodeAt( 0 ) + 13 ) ? c : c - 26
-                            );
-                        }
-                    )
-                );
-                // ]]>
-                </script>
-            </p>
-        </div></div>
+        <div id="footer"></div>
+
         <script>
             var initClass = "";
 
