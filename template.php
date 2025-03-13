@@ -3,7 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>marc ruetschi architecte epfl - sia<?php print $page->title !== 'home' ? ' : ' . $page->title : ''; ?></title>
-    <base href="http://ruetschi-architecte.orb.local/" />
+    <base href="<?php echo $c['base_url'] ?>" />
 
     <meta name="author" content="Romain Ruetschi" />
     <meta name="copyright" content="Copyright, Marc Ruetschi, 2009" />

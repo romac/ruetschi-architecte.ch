@@ -2,7 +2,7 @@
 
 error_reporting( E_ALL | E_STRICT );
 
-define('RA_BASE_URL', 'http://ruetschi-architecte.orb.local');
+$c = include('config.php');
 
 // if(substr($_SERVER['HTTP_HOST'], 0, 3) !== 'www' || substr($_SERVER['HTTP_HOST'], -2 ) !== 'ch') {
 //
@@ -24,8 +24,6 @@ require_once('classes/SQLite.class.php');
 require_once('classes/Page.class.php');
 require_once('classes/Menu.class.php');
 require_once('classes/Temp.class.php');
-
-$c = include('config.php');
 
 $sql = new SQLite($c['db_path']);
 
