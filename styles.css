@@ -100,8 +100,8 @@ div#menu {
   height: auto;
   list-style-type: none;
   display: flex;
-  flex-wrap: wrap;
   width: 100%;
+  flex-wrap: nowrap;
 }
 
 #menu ul li {
@@ -111,8 +111,9 @@ div#menu {
   text-align: center;
   cursor: pointer;
   line-height: 23px;
-  flex: 1 1 auto;
   position: relative;
+  width: 232px;
+  float: left;
 }
 
 #menu ul li.first {
@@ -122,13 +123,11 @@ div#menu {
 #menu ul li a,
 #menu ul li span {
   display: block;
-  width: 100%;
+  width: 232px;
   height: 100%;
   text-decoration: none;
   font-size: 16px;
   color: #ccc;
-  padding: 0;
-  box-sizing: border-box;
 }
 
 #menu ul li.act a,
@@ -141,16 +140,18 @@ div#menu {
   background-color: #333;
 }
 
-/* Sub menu - fixed implementation */
+/* Sub menu - fixed implementation with clean edges */
 #menu ul li ul.submenu {
   position: absolute;
   z-index: 99;
   background-color: #333;
   height: auto;
-  width: 232px;
+  width: 232px; /* Match exactly with parent width */
   display: none;
-  flex-direction: column;
   left: 0;
+  box-sizing: border-box;
+  border: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
 #menu ul li.closed ul.submenu {
@@ -163,16 +164,18 @@ div#menu {
 
 #menu ul li ul.submenu li {
   clear: both;
-  border-right: 1px solid #333;
-  width: 232px;
+  width: 232px; /* Match exactly with parent width */
   margin-bottom: 5px;
-  flex: none;
   height: auto;
+  display: block;
+  float: none;
+  border-right: none;
 }
 
 #menu ul li ul.submenu li a {
   font-size: 15px;
-  width: 232px;
+  width: 232px; /* Match exactly with parent width */
+  text-align: center;
 }
 
 #menu ul li ul.submenu li a:hover {
@@ -181,6 +184,7 @@ div#menu {
 
 #menu ul li ul.submenu li.sub_first {
   height: 10px;
+  margin-bottom: 0;
 }
 
 /* Content styling */
@@ -290,6 +294,7 @@ div.right_side {
   #menu ul li ul.submenu {
     position: static;
     width: 100%;
+    box-shadow: none;
   }
 
   #menu ul li ul.submenu li {
