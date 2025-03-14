@@ -63,8 +63,6 @@ class Page
 
             $res = $this->sql->select( $this->table, 'ALL', 'LIMIT 0,30' );
 
-            $this->content .= '<div style="height: 15px">&nbsp;</div>' . "\n";
-
             while( $row = $this->sql->fetchAssoc( $res ) ) {
 
                 $this->content .= '<div class="link_item">' . "\n"
