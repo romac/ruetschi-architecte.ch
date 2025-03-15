@@ -6,21 +6,20 @@ $c = include('config.php');
 
 define('PAGE_REGEX', '@/([a-z]*)(/([a-zA-z0-9-]*)){0,1}(\.html|\.htm|/)*$@');
 
-if(!empty($_SERVER['PATH_INFO']) && $_SERVER['PATH_INFO'] !== '/' && preg_match(PAGE_REGEX, $_SERVER['PATH_INFO'], $matches))
+$pageName = 'accueil';
+$id       = '0';
+
+if(!empty($_SERVER['REQUEST_URI']) && $_SERVER['REQUEST_URI'] !== '/' && preg_match(PAGE_REGEX, $_SERVER['REQUEST_URI'], $matches))
 {
-    $_GET['page'] = $matches[1];
-    $_GET['id']   = $matches[3];
+    $pageName = $matches[1] ?? 'accueil';
+    $id       = $matches[3] ?? '0';
 }
 
 require_once('classes/SQLite.class.php');
 require_once('classes/Page.class.php');
 require_once('classes/Menu.class.php');
 
-$sql = new SQLite($c['db_path']);
-
-$pageName = (isset($_GET['page']) && !empty($_GET['page'])) ? $_GET['page'] : 'accueil';
-$id       = (isset($_GET['id'])   && !empty($_GET['id']))   ? $_GET['id']   : '0';
-
+$sql  = new SQLite($c['db_path']);
 $page = new Page($pageName, $id, $sql);
 $menu = new Menu($sql, $pageName);
 
