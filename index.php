@@ -15,6 +15,10 @@ if(!empty($_SERVER['REQUEST_URI']) && $_SERVER['REQUEST_URI'] !== '/' && preg_ma
     $id       = $matches[3] ?? '0';
 }
 
+if ($id == '') {
+        $id = '0';
+}
+
 require_once('classes/SQLite.class.php');
 require_once('classes/Page.class.php');
 require_once('classes/Menu.class.php');
