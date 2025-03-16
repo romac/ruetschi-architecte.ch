@@ -14,7 +14,13 @@ abstract class Controller
     protected function render(string $template, array $data = []): void
     {
         $view = $this->container->get('view');
-        echo $view->render($template, $data);
+        $content = $view->render($template, $data);
+        $length = mb_strlen($content);
+
+        header('Content-Type: text/html; charset=utf-8');
+        header("Content-Length: $length");
+
+        echo $content;
     }
 
     protected function renderPage(array $pageData, array $menuData): void
