@@ -23,15 +23,13 @@ class Router
 
     public function dispatch(): void
     {
-        $pathInfo = $_SERVER['PATH_INFO'] ?? '/';
-        $pathInfo = rtrim($pathInfo, '/');
-        $pathInfo = empty($pathInfo) ? '/' : $pathInfo;
+        $path = getRequestPath();
 
         foreach ($this->routes as $route) {
             $pattern = preg_replace('/{([^}]+)}/', '(.+)', $route['path']);
 
             // Check if path matches pattern
-            if (preg_match("#^$pattern$#", $pathInfo, $matches)) {
+            if (preg_match("#^$pattern$#", $path, $matches)) {
                 // Remove first match
                 array_shift($matches);
 
@@ -70,3 +68,15 @@ class Router
         $errorController->notFound();
     }
 }
+
+function getRequestPath(): string
+{
+    $pathInfo = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+
+    if ($pathInfo === '') {
+        return '/';
+    }
+
+    return $pathInfo;
+}
+
