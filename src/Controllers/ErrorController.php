@@ -18,12 +18,6 @@ class ErrorController extends Controller
                        . $_SERVER['REQUEST_URI']
                        . '</em> ) n\'existe pas!<br /><br />' . "\n"
                        . '<a href="/">Retour à l\'accueil</a>.</p>' . "\n",
-            'fbMetas' => [
-                'og:site_name' => 'marc ruetschi architecte epfl - sia',
-                'og:type' => 'website',
-                'og:country-name' => 'Switzerland'
-            ],
-            'insertFbLike' => false
         ];
 
         $menuData = $menuModel->getMenuData();

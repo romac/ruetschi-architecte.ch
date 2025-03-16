@@ -14,12 +14,6 @@ class PageModel
     public function getPage(string $pageName, string $id): array
     {
         $table = ($pageName === 'accueil') ? 'PAGES' : strtoupper($pageName);
-        $fbMetas = [
-            'og:site_name' => 'marc ruetschi architecte epfl - sia',
-            'og:type' => 'website',
-            'og:country-name' => 'Switzerland'
-        ];
-        $insertFbLike = false;
         $title = '';
         $content = '';
 
@@ -77,11 +71,6 @@ class PageModel
                 $title = $data['short_title'];
                 $content = $this->formatProjectItem($data);
 
-                $insertFbLike = true;
-                $fbMetas['og:title'] = $data['short_title'];
-                $fbMetas['og:description'] = strip_tags($data['description']);
-                $fbMetas['og:image'] = 'http://www.ruetschi-architecte.ch/images/' . $data['image_url'];
-
                 $pageResult = $this->db->select('PAGES', 'title', "WHERE url = '$pageName'");
                 $pageData = $this->db->fetchAssoc($pageResult);
                 $title = $pageData['title'] . ' - ' . $title;
@@ -93,8 +82,6 @@ class PageModel
         return [
             'title' => $title,
             'content' => $content,
-            'fbMetas' => $fbMetas,
-            'insertFbLike' => $insertFbLike
         ];
     }
 
@@ -142,12 +129,6 @@ class PageModel
                         . $_SERVER['REQUEST_URI']
                         . '</em> ) n\'existe pas!<br /><br />' . "\n"
                         . '<a href="/">Retour à l\'accueil</a>.</p>' . "\n",
-            'fbMetas' => [
-                'og:site_name' => 'marc ruetschi architecte epfl - sia',
-                'og:type' => 'website',
-                'og:country-name' => 'Switzerland'
-            ],
-            'insertFbLike' => false
         ];
     }
 }
