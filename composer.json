@@ -1,0 +1,14 @@
+{
+    "name": "ruetschi-architecte/website",
+    "description": "Marc Ruetschi Architecte Website",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "twig/twig": "^3.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
