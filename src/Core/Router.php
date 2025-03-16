@@ -15,7 +15,7 @@ class Router
     public function addRoute(string $path, string $controller, string $action): void
     {
         $this->routes[] = [
-            'path' => $path,
+            'path' => normalizePath($path),
             'controller' => $controller,
             'action' => $action
         ];
@@ -71,12 +71,16 @@ class Router
 
 function getRequestPath(): string
 {
-    $pathInfo = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
-
-    if ($pathInfo === '') {
-        return '/';
-    }
-
-    return $pathInfo;
+    $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $path = normalizePath($path);
+    var_dump($path);
+    return $path;
 }
 
+function normalizePath(string $path): string
+{
+    $path = trim($path, '/');
+    $path = "/{$path}/";
+    $path = preg_replace('#[/]{2,}#', '/', $path);
+    return $path;
+}
