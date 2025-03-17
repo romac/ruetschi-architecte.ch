@@ -98,10 +98,8 @@ class Router
         $this->notFound();
     }
 
-    private function executeController(string $controllerName, string $action, array $arguments): void
+    private function executeController(string $controllerClass, string $action, array $arguments): void
     {
-        $controllerClass = "\\App\\Controllers\\$controllerName";
-
         if (!class_exists($controllerClass)) {
             $this->notFound();
             return;

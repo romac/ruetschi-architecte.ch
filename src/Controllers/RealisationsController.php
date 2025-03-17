@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-class RealisationController extends \App\Core\Controller
+class RealisationsController extends \App\Core\Controller
 {
     public function index(): void
     {

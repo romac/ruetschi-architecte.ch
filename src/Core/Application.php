@@ -2,6 +2,11 @@
 
 namespace App\Core;
 
+use \App\Controllers\HomeController;
+use \App\Controllers\RealisationController;
+use \App\Controllers\ConcoursController;
+use \App\Controllers\LiensController;
+
 class Application
 {
     private static ?self $instance = null;
@@ -59,16 +64,16 @@ class Application
     private function registerRoutes(): void
     {
         $this->router
-            ->addRoute('/', 'HomeController', 'index')
+            ->addRoute('/', \App\Controllers\HomeController::class, 'index')
             ->group('/realisations', function(Router $router) {
-                $router->addRoute('/', 'RealisationController', 'index');
-                $router->addRoute('/{id}', 'RealisationController', 'show');
+                $router->addRoute('/', \App\Controllers\RealisationsController::class, 'index');
+                $router->addRoute('/{id}', \App\Controllers\RealisationsController::class, 'show');
             })
             ->group('/concours', function(Router $router) {
-                $router->addRoute('/', 'ConcoursController', 'index');
-                $router->addRoute('/{id}', 'ConcoursController', 'show');
+                $router->addRoute('/', \App\Controllers\ConcoursController::class, 'index');
+                $router->addRoute('/{id}', \App\Controllers\ConcoursController::class, 'show');
             })
-            ->addRoute('/liens', 'LiensController', 'index');
+            ->addRoute('/liens', \App\Controllers\LiensController::class, 'index');
     }
 
     public function run(): void
