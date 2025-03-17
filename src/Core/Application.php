@@ -79,7 +79,17 @@ class Application
 
     public function run(): void
     {
-        $this->router->dispatch();
+        $factory = new \Nyholm\Psr7\Factory\Psr17Factory();
+        $creator = new \Nyholm\Psr7Server\ServerRequestCreator(
+            $factory, // ServerRequestFactory
+            $factory, // UriFactory
+            $factory, // UploadedFileFactory
+            $factory  // StreamFactory
+        );
+
+        $request = $creator->fromGlobals();
+
+        $this->router->dispatch($request);
     }
 
     public function getContainer(): Container
