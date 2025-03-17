@@ -12,20 +12,24 @@ class RealisationsController extends Controller
         $pageModel = new \App\Models\PageModel($db);
         $menuModel = new \App\Models\MenuModel($db, 'realisations');
 
-        $pageData = $pageModel->getPage('realisations', '0');
+        $pageData = $pageModel->getRealisationsList();
         $menuData = $menuModel->getMenuData();
 
         return $this->pageview($pageData, $menuData);
     }
 
-    public function show(string $id): View
+    public function show(string $id): ?View
     {
         $db = $this->container->get('db');
         $pageModel = new \App\Models\PageModel($db);
         $menuModel = new \App\Models\MenuModel($db, 'realisations');
 
-        $pageData = $pageModel->getPage('realisations', $id);
+        $pageData = $pageModel->getRealisation($id);
         $menuData = $menuModel->getMenuData();
+
+        if ($pageData == null) {
+            return null;
+        }
 
         return $this->pageView($pageData, $menuData);
     }

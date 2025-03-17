@@ -12,7 +12,7 @@ class LiensController extends Controller
         $pageModel = new \App\Models\PageModel($db);
         $menuModel = new \App\Models\MenuModel($db, 'liens');
 
-        $pageData = $pageModel->getPage('liens', '0');
+        $pageData = $pageModel->getLinks();
         $menuData = $menuModel->getMenuData();
 
         return $this->pageView($pageData, $menuData);

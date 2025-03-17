@@ -22,41 +22,20 @@ class Database
         }
     }
 
-    public function select(string $table, string $fields, string $clause = ''): \PDOStatement
+    public function select(string $table, string $fields, string $clause = '', array $values = array()): \PDOStatement
     {
-        $fields = ($fields === 'ALL') ? '*' : $fields;
-
         $query = "SELECT $fields FROM \"$table\"";
+
         if ($clause) {
             $query .= " $clause";
         }
 
         try {
-            $stmt = $this->pdo->query($query);
+            $stmt = $this->pdo->prepare($query);
+            $stmt->execute($values);
             return $stmt;
         } catch (\PDOException $e) {
             die("Select query failed: " . $e->getMessage());
-        }
-    }
-
-    public function fetchAssoc(\PDOStatement $stmt)
-    {
-        return $stmt->fetch();
-    }
-
-    public function rowCount(string $table, string $whereClause = ''): int
-    {
-        $query = "SELECT COUNT(*) as count FROM \"$table\"";
-
-        if ($whereClause) {
-            $query .= " WHERE $whereClause";
-        }
-
-        try {
-            $stmt = $this->pdo->query($query);
-            return (int)$stmt->fetchColumn();
-        } catch (\PDOException $e) {
-            die("Row count query failed: " . $e->getMessage());
         }
     }
 }

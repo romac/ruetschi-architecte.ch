@@ -12,7 +12,7 @@ class HomeController extends Controller
         $pageModel = new \App\Models\PageModel($db);
         $menuModel = new \App\Models\MenuModel($db, 'accueil');
 
-        $pageData = $pageModel->getPage('accueil', '0');
+        $pageData = $pageModel->getHome();
         $menuData = $menuModel->getMenuData();
 
         return $this->pageView($pageData, $menuData);

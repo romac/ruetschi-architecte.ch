@@ -1,94 +1,81 @@
 <!doctype html>
 <html>
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
 
     <title>marc ruetschi architecte epfl - sia{{ page.title != 'home' ? ' : ' ~ page.title : '' }}</title>
     <base href="{{ base_url }}" />
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="author" content="Romain Ruetschi" />
     <meta name="copyright" content="Copyright, Marc Ruetschi, 2009" />
     <meta name="description" content="Depuis sa fondation en 1986, l'atelier d'architecture a réalisé plus de 30 ouvrages pour des maîtres de l'ouvrage privés et publics." />
     <meta name="keywords" content="marc,ruetschi,architecte,architecture,lausanne,vaud,suisse,atelier,bureau" />
     <meta name="rating" content="General" />
     <meta name="robots" content="all" />
 
-    <link rel="schema.dc" href="http://purl.org/dc/elements/1.1/" />
-    <meta name="DC.title" content="Atelier d'architecture fondé en 1986 à Lausanne." />
-    <meta name="DC.description" content="Depuis sa fondation en 1986, l'atelier d'architecture a réalisé plus de 30 ouvrages pour des maîtres de l'ouvrage privés et publics." />
-    <meta name="DC.creator" content="Romain Ruetschi" />
-    <meta name="DC.language" scheme="NISOZ39.50" content="fr" />
-    <meta name="DC.format" content="text/html" />
-
-    <meta name="DC.rights" content="Copyright, Marc Ruetschi, 2009" />
-    <meta name="DC.subject" content="marc,ruetschi,architecte,architecture,lausanne,vaud,suisse,atelier,bureau" />
-    <meta name="DC.Creator" content="Romain Ruetschi" />
-    <meta name="DC.publisher" content="Romain Ruetschi" />
-    <meta name="DC.date.modified" scheme="W3CDTF" content="2009-07-10" />
-
-    <meta name="geo.placename" content="Avenue du Rond-Point 6, 1006 Lausanne, Switzerland" />
-    <meta name="geo.position" content="46.515569;6.627234" />
-    <meta name="geo.region" content="CH-Vaud" />
-    <meta name="ICBM" content="46.515569, 6.627234" />
-
-    <link href="/styles.css" rel="stylesheet" type="text/css" charset="utf-8" />
+    <link href="/styles.css" rel="stylesheet" />
 </head>
 <body>
     <div id="container">
         <div id="title">
             <h1>marc ruetschi architecte epfl - sia</h1>
         </div>
+
         <div id="header">
-        &nbsp;
+            &nbsp;
         </div>
 
         <div id="menu">
-
             <ul>
-
-                <li class="{{ menu.a_act }}first"><a href="/">accueil</a></li>
-                <li class="{{ menu.r_act }}closed" onmouseover="showMenu(this)" onmouseout="hideMenu(this)">
+                <li class="{{ menu.active == 'accueil' ? 'active' : '' }} first">
+                    <a href="/">accueil</a>
+                </li>
+                <li class="{{ menu.active == 'realisations' ? 'active' : '' }}">
                     <span>réalisations</span>
                     <ul class="submenu">
                         <li class="sub_first">&nbsp;</li>
                         <li><a class="list" href="/realisations/">Liste des réalisations</a></li>
                         <li class="sub_first">&nbsp;</li>
-{{ menu.realisations|raw }}
+                        {% for realisation in menu.realisations %}
+                            <li><a href="{{ realisation.url }}">{{ realisation.title }}</a></li>
+                        {% endfor %}
                     </ul>
                 </li>
-                <li class="{{ menu.c_act }}closed" onmouseover="showMenu(this)" onmouseout="hideMenu(this)">
+                <li class="{{ menu.active == 'concours' ? 'active' : '' }}">
                     <span>concours</span>
                     <ul class="submenu">
                         <li class="sub_first">&nbsp;</li>
                         <li><a class="list" href="/concours/">Liste des concours</a></li>
                         <li class="sub_first">&nbsp;</li>
-{{ menu.concours|raw }}
+                        {% for concours in menu.concours %}
+                            <li><a href="{{ concours.url }}">{{ concours.title }}</a></li>
+                        {% endfor %}
                     </ul>
                 </li>
-                <li {{ menu.l_act|raw }}><a href="/liens/">liens</a></li>
-
+                <li class="{{ menu.active == 'liens' ? 'active' : '' }}">
+                    <a href="/liens/">liens</a>
+                </li>
             </ul>
-
         </div>
 
         <div id="content">
-            {{ page.content|raw }}
+            {{ page.content | raw }}
         </div>
 
         <div id="footer"></div>
 
         <script>
-            var initClass = "";
-
-            function showMenu(el) {
-                el.className = el.className == "act closed" ? "act open" : "open act";
-            }
-
-            function hideMenu(el) {
-                el.className = el.className == "act open" ? "act closed" : "closed";
-            }
+        document.addEventListener("DOMContentLoaded", function() {
+            document.querySelectorAll("#menu > ul > li").forEach(function(el) {
+                el.addEventListener("mouseover", function() {
+                    el.classList.add("open");
+                });
+                el.addEventListener("mouseout", function() {
+                    el.classList.remove("open");
+                });
+            });
+        });
         </script>
     </div>
 </body>

@@ -4,7 +4,7 @@ namespace App\Services;
 
 class UrlService
 {
-    public static function encode(string $str): string
+    public static function slug(string $str): string
     {
         // Convert all applicable characters to HTML entities
         $str = htmlentities(strtolower($str), ENT_QUOTES, 'UTF-8');

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use \App\Services\UrlService;
+
 class MenuModel
 {
     private Database $db;
@@ -16,48 +18,23 @@ class MenuModel
     public function getMenuData(): array
     {
         return [
-            'a_act' => $this->getActive('accueil'),
-            'r_act' => $this->getActive('realisations'),
-            'c_act' => $this->getActive('concours'),
-            'l_act' => $this->getActiveClass('liens'),
-            'realisations' => $this->getRealisationsMenu(),
-            'concours' => $this->getConcoursMenu()
+            'active' => $this->currentPage,
+            'realisations' => $this->getPagesMenu('realisations', 'id_realisations'),
+            'concours' => $this->getPagesMenu('concours', 'id_concours')
         ];
     }
 
-    private function getActive(string $page): string
+    private function getPagesMenu(string $table, string $idColumn): array
     {
-        return ($this->currentPage === $page) ? 'act ' : '';
-    }
+        $result = $this->db->select($table, '*', "ORDER BY $idColumn DESC");
 
-    private function getActiveClass(string $page): string
-    {
-        return ($this->currentPage === $page) ? 'class="act" ' : '';
-    }
+        $output = [];
 
-    private function getRealisationsMenu(): string
-    {
-        $output = '';
-        $result = $this->db->select('REALISATIONS', 'ALL', 'ORDER BY id_realisations DESC');
-
-        while ($row = $this->db->fetchAssoc($result)) {
-            $output .= str_repeat("\t", 6) . '<li><a href="/realisations/'
-                    . \App\Services\UrlService::encode($row['short_title'])
-                    . '/">' . $row['short_title'] . '</a></li>' . "\n";
-        }
-
-        return $output;
-    }
-
-    private function getConcoursMenu(): string
-    {
-        $output = '';
-        $result = $this->db->select('CONCOURS', 'ALL', 'ORDER BY id_concours DESC LIMIT 0,30');
-
-        while ($row = $this->db->fetchAssoc($result)) {
-            $output .= str_repeat("\t", 6) . '<li><a href="/concours/'
-                    . \App\Services\UrlService::encode($row['short_title'])
-                    . '/">' . $row['short_title'] . '</a></li>' . "\n";
+        while ($row = $result->fetch()) {
+            $output[] = array(
+                'title' => $row['short_title'],
+                'url' => '/' . $table . '/' . UrlService::slug($row['short_title']) . '/',
+            );
         }
 
         return $output;

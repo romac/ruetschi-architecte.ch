@@ -57,14 +57,18 @@ class Router
         foreach ($this->compiledRoutes as $route) {
             $captures = array();
             if ($route->match($method, $path, $captures)) {
-                return $this->executeController($route->getController(), $route->getAction(), $captures);
+                $view = $this->executeController($route->getController(), $route->getAction(), $captures);
+
+                if ($view instanceof View) {
+                    return $view;
+                }
             }
         }
 
         return $this->internalError();
     }
 
-    protected function executeController(string $controllerClass, string $action, array $arguments): View
+    protected function executeController(string $controllerClass, string $action, array $arguments): ?View
     {
         if (!class_exists($controllerClass)) {
             return $this->internalError();

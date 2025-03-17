@@ -68,8 +68,8 @@ class Application
             ]);
 
             // Add custom Twig filter for URL encoding
-            $twig->addFilter(new \Twig\TwigFilter('url_encode', function($string) {
-                return \App\Services\UrlService::encode($string);
+            $twig->addFilter(new \Twig\TwigFilter('slug', function($string) {
+                return \App\Services\UrlService::slug($string);
             }));
 
             return $twig;

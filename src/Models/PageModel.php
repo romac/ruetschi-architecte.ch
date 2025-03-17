@@ -11,81 +11,106 @@ class PageModel
         $this->db = $db;
     }
 
-    public function getPage(string $pageName, string $id): array
+    public function getHome(): array
     {
-        $table = ($pageName === 'accueil') ? 'PAGES' : strtoupper($pageName);
-        $title = '';
+        $result = $this->db->select('PAGES', '*', "WHERE id_page = :id LIMIT 1", array(':id' => 1));
+        $data = $result->fetch();
+
+        return [
+            'title' => $data['title'],
+            'content' => $data['content'],
+        ];
+    }
+
+    public function getLinks(): array
+    {
+        $res = $this->db->select('LIENS', '*');
+
         $content = '';
 
-        if ($table === 'PAGES') {
-            $result = $this->db->select($table, 'ALL', 'WHERE id_page = \'1\'');
-            if ($this->db->rowCount($table, 'id_page = \'1\'') == 0) {
-                return $this->get404Page();
-            }
-
-            $data = $this->db->fetchAssoc($result);
-            $title = $data['title'];
-            $content = $data['content'];
-
-        } elseif ($table === 'LIENS') {
-            $res = $this->db->select($table, 'ALL', 'LIMIT 0,30');
-            $content = '';
-
-            while ($row = $this->db->fetchAssoc($res)) {
-                $content .= $this->formatLienItem($row);
-            }
-
-            $title = 'liens';
-
-        } elseif ($table === 'REALISATIONS' || $table === 'CONCOURS') {
-            if ($id === '0') {
-                $pageId = ($table === 'REALISATIONS') ? 2 : 3;
-                $result = $this->db->select('PAGES', 'ALL', "WHERE id_page = '$pageId'");
-                $data = $this->db->fetchAssoc($result);
-                $title = $data['title'];
-                $content = $data['content'];
-            } else {
-                $result = $this->db->select(
-                    'RELATIONS',
-                    'id_record',
-                    "WHERE url = '$id' AND page = '" . strtolower($table) . "' LIMIT 1"
-                );
-                $idData = $this->db->fetchAssoc($result);
-
-                if (!$idData) {
-                    return $this->get404Page();
-                }
-
-                $recordId = $idData['id_record'];
-                $result = $this->db->select(
-                    $table,
-                    'ALL',
-                    "WHERE id_" . strtolower($table) . " = '$recordId'"
-                );
-
-                if ($this->db->rowCount($table, "id_" . strtolower($table) . " = '$recordId'") == 0) {
-                    return $this->get404Page();
-                }
-
-                $data = $this->db->fetchAssoc($result);
-                $title = $data['short_title'];
-                $content = $this->formatProjectItem($data);
-
-                $pageResult = $this->db->select('PAGES', 'title', "WHERE url = '$pageName'");
-                $pageData = $this->db->fetchAssoc($pageResult);
-                $title = $pageData['title'] . ' - ' . $title;
-            }
-        } else {
-            return $this->get404Page();
+        while ($row = $res->fetch()) {
+            $content .= $this->formatLinkItem($row);
         }
 
         return [
-            'title' => $title,
+            'title' => 'liens',
             'content' => $content,
         ];
     }
 
-    private function formatLienItem(array $row): string
+    public function getRealisationsList(): array
+    {
+        return $this->getProjectsList(2);
+    }
+
+    public function getConcoursList(): array
+    {
+        return $this->getProjectsList(3);
+    }
+
+    public function getProjectsList(int $pageId): array
+    {
+        $result = $this->db->select('PAGES', '*', "WHERE id_page = :id LIMIT 1", array(':id' => $pageId));
+        $data = $result->fetch();
+        return [
+            'title' => $data['title'],
+            'content' => $data['content'],
+        ];
+    }
+
+    public function getRealisation(string $id): ?array
+    {
+        return $this->getProjectPage('REALISATIONS', $id, 2);
+    }
+
+    public function getConcours(string $id): ?array
+    {
+        return $this->getProjectPage('CONCOURS', $id, 3);
+    }
+
+    public function getProjectPage(string $table, string $id, int $pageId): ?array
+    {
+        $result = $this->db->select(
+            'RELATIONS',
+            'id_record',
+            "WHERE url = :id AND page = :page LIMIT 1",
+            array(':id' => $id, ':page' => strtolower($table))
+        );
+
+        $idData = $result->fetch();
+
+        if (!$idData) {
+            return null;
+        }
+
+        $idColumn = 'id_' . strtolower($table);
+        $recordId = $idData['id_record'];
+        $result = $this->db->select(
+            $table,
+            '*',
+            "WHERE $idColumn = :id LIMIT 1",
+            array(':id' => $recordId)
+        );
+
+        $data = $result->fetch();
+        $pageName = strtolower($table);
+        $pageResult = $this->db->select(
+            'PAGES',
+            'title',
+            "WHERE url = :page LIMIT 1",
+            array(':page' => $pageName)
+        );
+
+        $pageData = $pageResult->fetch();
+
+        return [
+            'title' => $pageData['title'] . ' - ' . $data['short_title'],
+            'data' => $data,
+            'content' => $this->formatProjectItem($data),
+        ];
+    }
+
+    private function formatLinkItem(array $row): string
     {
         $output = '<div class="link_item">' . "\n"
                 . '<div class="left_side">' . "\n"
@@ -117,18 +142,5 @@ class PageModel
              . '<div id="description">' . "\n"
              . $data['description'] . "\n"
              . '</div>';
-    }
-
-    private function get404Page(): array
-    {
-        header("HTTP/1.0 404 Not Found");
-        return [
-            'title' => 'Page non trouvée!',
-            'content' => '<h2>Page non trouvée!</h2>' . "\n"
-                        . '<p>La page que vous avez demandée ( <em>'
-                        . $_SERVER['REQUEST_URI']
-                        . '</em> ) n\'existe pas!<br /><br />' . "\n"
-                        . '<a href="/">Retour à l\'accueil</a>.</p>' . "\n",
-        ];
     }
 }

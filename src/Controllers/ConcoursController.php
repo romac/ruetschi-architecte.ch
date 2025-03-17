@@ -12,7 +12,7 @@ class ConcoursController extends Controller
         $pageModel = new \App\Models\PageModel($db);
         $menuModel = new \App\Models\MenuModel($db, 'concours');
 
-        $pageData = $pageModel->getPage('concours', '0');
+        $pageData = $pageModel->getConcoursList();
         $menuData = $menuModel->getMenuData();
 
         return $this->pageView($pageData, $menuData);
@@ -24,7 +24,7 @@ class ConcoursController extends Controller
         $pageModel = new \App\Models\PageModel($db);
         $menuModel = new \App\Models\MenuModel($db, 'concours');
 
-        $pageData = $pageModel->getPage('concours', $id);
+        $pageData = $pageModel->getConcours($id);
         $menuData = $menuModel->getMenuData();
 
         return $this->pageView($pageData, $menuData);

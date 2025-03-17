@@ -139,14 +139,16 @@ div#menu {
   transition: var(--transition);
 }
 
-#menu ul li.act a,
-#menu ul li.act span {
+#menu ul li.active a,
+#menu ul li.active span {
   background-color: var(--menu-active);
   /* box-shadow: inset 0 -3px 0 var(--accent-color); */
 }
 
 #menu ul li a:hover,
-#menu ul li span:hover {
+#menu ul li span:hover,
+#menu ul li.open a,
+#menu ul li.open span {
   background-color: var(--menu-hover);
 }
 
@@ -163,10 +165,6 @@ div#menu {
   border: none;
   box-shadow: var(--box-shadow);
   margin-top: 0px;
-}
-
-#menu ul li.closed ul.submenu {
-  display: none;
 }
 
 #menu ul li.open ul.submenu {
@@ -250,6 +248,10 @@ td {
 
 td > p:first-child {
   margin-top: 0px;
+}
+
+#presentation td:last-child {
+  padding-left: 15px;
 }
 
 /* Modern link items */
