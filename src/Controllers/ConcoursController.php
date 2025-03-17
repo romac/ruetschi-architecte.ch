@@ -15,7 +15,7 @@ class ConcoursController extends Controller
         $pageData = $pageModel->getConcoursList();
         $menuData = $menuModel->getMenuData();
 
-        return $this->pageView($pageData, $menuData);
+        return $this->pageView('page', $pageData, $menuData);
     }
 
     public function show(string $id): View
@@ -27,6 +27,6 @@ class ConcoursController extends Controller
         $pageData = $pageModel->getConcours($id);
         $menuData = $menuModel->getMenuData();
 
-        return $this->pageView($pageData, $menuData);
+        return $this->pageView('project', $pageData, $menuData);
     }
 }

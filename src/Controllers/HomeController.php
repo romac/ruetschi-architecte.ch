@@ -15,6 +15,6 @@ class HomeController extends Controller
         $pageData = $pageModel->getHome();
         $menuData = $menuModel->getMenuData();
 
-        return $this->pageView($pageData, $menuData);
+        return $this->pageView('page', $pageData, $menuData);
     }
 }

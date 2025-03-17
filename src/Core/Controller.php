@@ -16,9 +16,9 @@ abstract class Controller
         $this->container = $container;
     }
 
-    protected function pageView(array $pageData, array $menuData): View
+    protected function pageView(string $template, array $pageData, array $menuData): View
     {
-        return $this->view('template.twig', [
+        return $this->view("$template.twig", [
             'page' => $pageData,
             'menu' => $menuData,
             'base_url' => $this->container->get('config')->get('base_url')

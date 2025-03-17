@@ -4,7 +4,7 @@ namespace App\Controllers;
 
 use \App\Core\{Controller, View};
 
-class LiensController extends Controller
+class LinksController extends Controller
 {
     public function index(): View
     {
@@ -15,6 +15,6 @@ class LiensController extends Controller
         $pageData = $pageModel->getLinks();
         $menuData = $menuModel->getMenuData();
 
-        return $this->pageView($pageData, $menuData);
+        return $this->pageView('links', $pageData, $menuData);
     }
 }

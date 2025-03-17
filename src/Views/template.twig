@@ -60,7 +60,7 @@
         </div>
 
         <div id="content">
-            {{ page.content | raw }}
+            {% block content %}{% endblock %}
         </div>
 
         <div id="footer"></div>

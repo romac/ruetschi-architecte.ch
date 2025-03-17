@@ -5,7 +5,7 @@ namespace App\Core;
 use \App\Controllers\HomeController;
 use \App\Controllers\RealisationController;
 use \App\Controllers\ConcoursController;
-use \App\Controllers\LiensController;
+use \App\Controllers\LinksController;
 
 class Application
 {
@@ -88,7 +88,7 @@ class Application
                 $router->get('/', \App\Controllers\ConcoursController::class, 'index');
                 $router->get('/{id}', \App\Controllers\ConcoursController::class, 'show');
             })
-            ->get('/liens', \App\Controllers\LiensController::class, 'index')
+            ->get('/liens', \App\Controllers\LinksController::class, 'index')
             ->fallback(\App\Controllers\ErrorController::class, 'notFound');
     }
 

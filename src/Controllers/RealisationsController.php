@@ -15,7 +15,7 @@ class RealisationsController extends Controller
         $pageData = $pageModel->getRealisationsList();
         $menuData = $menuModel->getMenuData();
 
-        return $this->pageview($pageData, $menuData);
+        return $this->pageView('page', $pageData, $menuData);
     }
 
     public function show(string $id): ?View
@@ -31,6 +31,6 @@ class RealisationsController extends Controller
             return null;
         }
 
-        return $this->pageView($pageData, $menuData);
+        return $this->pageView('project', $pageData, $menuData);
     }
 }

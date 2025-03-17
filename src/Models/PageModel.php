@@ -26,15 +26,19 @@ class PageModel
     {
         $res = $this->db->select('LIENS', '*');
 
-        $content = '';
+        $data = [];
 
         while ($row = $res->fetch()) {
-            $content .= $this->formatLinkItem($row);
+            $data[] = [
+                'title' => $row['title'],
+                'image_url' => $row['image_url'],
+                'links' => $this->extractSubLinks($row['links']),
+            ];
         }
 
         return [
             'title' => 'liens',
-            'content' => $content,
+            'data' => $data,
         ];
     }
 
@@ -60,21 +64,21 @@ class PageModel
 
     public function getRealisation(string $id): ?array
     {
-        return $this->getProjectPage('REALISATIONS', $id, 2);
+        return $this->getProjectPage('realisations', $id);
     }
 
     public function getConcours(string $id): ?array
     {
-        return $this->getProjectPage('CONCOURS', $id, 3);
+        return $this->getProjectPage('concours', $id);
     }
 
-    public function getProjectPage(string $table, string $id, int $pageId): ?array
+    public function getProjectPage(string $page, string $id): ?array
     {
         $result = $this->db->select(
-            'RELATIONS',
+            'relations',
             'id_record',
             "WHERE url = :id AND page = :page LIMIT 1",
-            array(':id' => $id, ':page' => strtolower($table))
+            [':id' => $id, ':page' => $page]
         );
 
         $idData = $result->fetch();
@@ -83,22 +87,23 @@ class PageModel
             return null;
         }
 
-        $idColumn = 'id_' . strtolower($table);
+        $idColumn = 'id_' . $page;
         $recordId = $idData['id_record'];
+
         $result = $this->db->select(
-            $table,
+            $page,
             '*',
             "WHERE $idColumn = :id LIMIT 1",
-            array(':id' => $recordId)
+            [':id' => $recordId]
         );
 
         $data = $result->fetch();
-        $pageName = strtolower($table);
+
         $pageResult = $this->db->select(
-            'PAGES',
+            'pages',
             'title',
             "WHERE url = :page LIMIT 1",
-            array(':page' => $pageName)
+            [':page' => $page]
         );
 
         $pageData = $pageResult->fetch();
@@ -110,28 +115,21 @@ class PageModel
         ];
     }
 
-    private function formatLinkItem(array $row): string
+    private function extractSubLinks(string $xml): array
     {
-        $output = '<div class="link_item">' . "\n"
-                . '<div class="left_side">' . "\n"
-                . '<img src="images/' . $row['image_url'] . '" alt="'
-                . $row['title'] . '" title="' . $row['title'] . '" />' . "\n"
-                . '<h3>' . $row['title'] . '</h3>' . "\n"
-                . '</div>' . "\n"
-                . '<div class="right_side">' . "\n";
+        $xml = new \SimpleXMLElement($xml);
 
-        $xml = @new \SimpleXMLElement($row['links']);
+        $links = [];
 
         foreach ($xml->link as $link) {
-            $output .= '<div class="link_link_item">' . "\n"
-                    . '<span class="link_label">' . $link->label . ':</span>' . "\n"
-                    . '<span class="link_link"><a href="'  . $link->url . '">' . $link->content . '</a></span>' . "\n"
-                    . '</div>' . "\n";
+            $links[] = [
+                'label' => (string) $link->label,
+                'url' => (string) $link->url,
+                'content' => (string) $link->content,
+            ];
         }
 
-        $output .= '</div></div>' . "\n";
-
-        return $output;
+        return $links;
     }
 
     private function formatProjectItem(array $data): string

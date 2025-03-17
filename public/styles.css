@@ -290,6 +290,10 @@ h3 {
 }
 
 /* Modern layout for left/right sides */
+div.link_item {
+  position: relative;
+}
+
 div.left_side {
   z-index: 1;
   float: left;
@@ -300,10 +304,11 @@ div.left_side {
 }
 
 div.right_side {
-  float: right;
+  position: absolute;
+  bottom: 1.5em;
+  right: 0;
   text-align: right;
   font-size: 0.9em;
-  padding-top: 24px;
 }
 
 /* Medium screens adjustments */
@@ -355,6 +360,27 @@ div.right_side {
   #menu ul li ul.submenu li a {
     width: 100%;
     padding: 8px 0;
+  }
+}
+
+@media (max-width: 650px) {
+  div.left_side,
+  div.right_side {
+    position: relative;
+    float: none;
+    width: 100%;
+    max-width: 100%;
+    text-align: left;
+    padding-top: 10px;
+  }
+
+  div.left_side img,
+  div.left_side h3 {
+    float: none;
+  }
+
+  div.left_side h3 {
+    margin-left: 0;
   }
 }
 

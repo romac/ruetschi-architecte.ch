@@ -1,0 +1,9 @@
+{% extends "template.twig" %}
+
+{% block content %}
+  <h2>{{ page.data.long_title }}</h2>
+  <img id="illus" src="images/{{ page.data.image_url }}" alt="{{ page.data.long_title }}" title="{{ page.data.long_title }}" />
+  <div id="description">
+  {{ page.data.description | raw }}
+  </div>
+{% endblock %}
