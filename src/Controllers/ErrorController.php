@@ -2,11 +2,11 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
+use \App\Core\{Controller, View};
 
 class ErrorController extends Controller
 {
-    public function notFound(): void
+    public function notFound(): View
     {
         http_response_code(404);
 
@@ -24,14 +24,10 @@ class ErrorController extends Controller
 
         $menuData = $menuModel->getMenuData();
 
-        $this->render('template.twig', [
-            'page' => $pageData,
-            'menu' => $menuData,
-            'c' => $this->container->get('config')->get('config')
-        ]);
+        return $this->pageView($pageData, $menuData);
     }
 
-    public function internalError(): void
+    public function internalError(): View
     {
         http_response_code(500);
 
@@ -47,10 +43,6 @@ class ErrorController extends Controller
 
         $menuData = $menuModel->getMenuData();
 
-        $this->render('template.twig', [
-            'page' => $pageData,
-            'menu' => $menuData,
-            'c' => $this->container->get('config')->get('config')
-        ]);
+        return $this->pageView($pageData, $menuData);
     }
 }

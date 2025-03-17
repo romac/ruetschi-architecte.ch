@@ -2,9 +2,11 @@
 
 namespace App\Controllers;
 
-class ConcoursController extends \App\Controllers\HomeController
+use \App\Core\{Controller, View};
+
+class ConcoursController extends Controller
 {
-    public function index(): void
+    public function index(): View
     {
         $db = $this->container->get('db');
         $pageModel = new \App\Models\PageModel($db);
@@ -13,10 +15,10 @@ class ConcoursController extends \App\Controllers\HomeController
         $pageData = $pageModel->getPage('concours', '0');
         $menuData = $menuModel->getMenuData();
 
-        $this->renderPage($pageData, $menuData);
+        return $this->pageView($pageData, $menuData);
     }
 
-    public function show(string $id): void
+    public function show(string $id): View
     {
         $db = $this->container->get('db');
         $pageModel = new \App\Models\PageModel($db);
@@ -25,6 +27,6 @@ class ConcoursController extends \App\Controllers\HomeController
         $pageData = $pageModel->getPage('concours', $id);
         $menuData = $menuModel->getMenuData();
 
-        $this->renderPage($pageData, $menuData);
+        return $this->pageView($pageData, $menuData);
     }
 }

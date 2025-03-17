@@ -2,9 +2,11 @@
 
 namespace App\Controllers;
 
-class LiensController extends \App\Controllers\HomeController
+use \App\Core\{Controller, View};
+
+class LiensController extends Controller
 {
-    public function index(): void
+    public function index(): View
     {
         $db = $this->container->get('db');
         $pageModel = new \App\Models\PageModel($db);
@@ -13,6 +15,6 @@ class LiensController extends \App\Controllers\HomeController
         $pageData = $pageModel->getPage('liens', '0');
         $menuData = $menuModel->getMenuData();
 
-        $this->renderPage($pageData, $menuData);
+        return $this->pageView($pageData, $menuData);
     }
 }

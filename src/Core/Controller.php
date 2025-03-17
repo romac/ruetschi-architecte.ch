@@ -2,8 +2,13 @@
 
 namespace App\Core;
 
+use \Psr\Http\Message\ResponseInterface;
+use \Nyholm\Psr7\Factory\Psr17Factory;
+
 abstract class Controller
 {
+    use ViewTrait;
+
     protected Container $container;
 
     public function __construct(Container $container)
@@ -11,21 +16,9 @@ abstract class Controller
         $this->container = $container;
     }
 
-    protected function render(string $template, array $data = []): void
+    protected function pageView(array $pageData, array $menuData): View
     {
-        $view = $this->container->get('view');
-        $content = $view->render($template, $data);
-        $length = mb_strlen($content);
-
-        header('Content-Type: text/html; charset=utf-8');
-        header("Content-Length: $length");
-
-        echo $content;
-    }
-
-    protected function renderPage(array $pageData, array $menuData): void
-    {
-        $this->render('template.twig', [
+        return $this->view('template.twig', [
             'page' => $pageData,
             'menu' => $menuData,
             'base_url' => $this->container->get('config')->get('base_url')

@@ -2,7 +2,7 @@
 
 namespace App\Core;
 
-use \Psr\Http\Message\{RequestInterface, ServerRequestInterface};
+use \Psr\Http\Message\{RequestInterface, ServerRequestInterface, ResponseInterface};
 
 class Router
 {
@@ -49,7 +49,7 @@ class Router
         return $this->addRoute($route);
     }
 
-    public function dispatch(ServerRequestInterface $request): void
+    public function dispatch(ServerRequestInterface $request): View
     {
         $method = $this->getRequestMethod($request);
         $path = $this->getRequestPath($request);
@@ -57,33 +57,32 @@ class Router
         foreach ($this->compiledRoutes as $route) {
             $captures = array();
             if ($route->match($method, $path, $captures)) {
-                $this->executeController($route->getController(), $route->getAction(), $captures);
-                return;
+                return $this->executeController($route->getController(), $route->getAction(), $captures);
             }
         }
+
+        return $this->internalError();
     }
 
-    protected function executeController(string $controllerClass, string $action, array $arguments): void
+    protected function executeController(string $controllerClass, string $action, array $arguments): View
     {
         if (!class_exists($controllerClass)) {
-            $this->internalError();
-            return;
+            return $this->internalError();
         }
 
         $controller = new $controllerClass($this->container);
 
         if (!method_exists($controller, $action)) {
-            $this->internalError();
-            return;
+            return $this->internalError();
         }
 
-        $controller->$action(...$arguments);
+        return $controller->$action(...$arguments);
     }
 
-    protected function internalError(): void
+    protected function internalError(): View
     {
         $errorController = new \App\Controllers\ErrorController($this->container);
-        $errorController->internalError();
+        return $errorController->internalError();
     }
 
     protected function getRequestPath(ServerRequestInterface $request): string

@@ -39,6 +39,21 @@ class Application
         $this->container->set('config', $this->config);
         $this->container->set('router', $this->router);
 
+        // Register PSR-17 factory
+        $this->container->set('psr17.factory', function() {
+            return new \Nyholm\Psr7\Factory\Psr17Factory();
+        });
+
+        $this->container->set('server.request.creator', function($container) {
+            $factory = $container->get('psr17.factory');
+            return new \Nyholm\Psr7Server\ServerRequestCreator(
+                $factory, // ServerRequestFactory
+                $factory, // UriFactory
+                $factory, // UploadedFileFactory
+                $factory  // StreamFactory
+            );
+        });
+
         // Database service
         $this->container->set('db', function() {
             return new \App\Models\Database($this->config->get('db_path'));
@@ -79,17 +94,13 @@ class Application
 
     public function run(): void
     {
-        $factory = new \Nyholm\Psr7\Factory\Psr17Factory();
-        $creator = new \Nyholm\Psr7Server\ServerRequestCreator(
-            $factory, // ServerRequestFactory
-            $factory, // UriFactory
-            $factory, // UploadedFileFactory
-            $factory  // StreamFactory
-        );
-
+        $creator = $this->container->get('server.request.creator');
         $request = $creator->fromGlobals();
 
-        $this->router->dispatch($request);
+        $view = $this->router->dispatch($request);
+        $content = $view->render($this->container->get('view'));
+
+        echo $content;
     }
 
     public function getContainer(): Container

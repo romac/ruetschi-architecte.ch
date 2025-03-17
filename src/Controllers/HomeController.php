@@ -2,11 +2,11 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
+use App\Core\{Controller, View};
 
 class HomeController extends Controller
 {
-    public function index(): void
+    public function index(): View
     {
         $db = $this->container->get('db');
         $pageModel = new \App\Models\PageModel($db);
@@ -15,6 +15,6 @@ class HomeController extends Controller
         $pageData = $pageModel->getPage('accueil', '0');
         $menuData = $menuModel->getMenuData();
 
-        $this->renderPage($pageData, $menuData);
+        return $this->pageView($pageData, $menuData);
     }
 }

@@ -2,9 +2,11 @@
 
 namespace App\Controllers;
 
-class RealisationsController extends \App\Core\Controller
+use \App\Core\{Controller, View};
+
+class RealisationsController extends Controller
 {
-    public function index(): void
+    public function index(): View
     {
         $db = $this->container->get('db');
         $pageModel = new \App\Models\PageModel($db);
@@ -13,10 +15,10 @@ class RealisationsController extends \App\Core\Controller
         $pageData = $pageModel->getPage('realisations', '0');
         $menuData = $menuModel->getMenuData();
 
-        $this->renderPage($pageData, $menuData);
+        return $this->pageview($pageData, $menuData);
     }
 
-    public function show(string $id): void
+    public function show(string $id): View
     {
         $db = $this->container->get('db');
         $pageModel = new \App\Models\PageModel($db);
@@ -25,6 +27,6 @@ class RealisationsController extends \App\Core\Controller
         $pageData = $pageModel->getPage('realisations', $id);
         $menuData = $menuModel->getMenuData();
 
-        $this->renderPage($pageData, $menuData);
+        return $this->pageView($pageData, $menuData);
     }
 }
