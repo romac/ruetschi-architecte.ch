@@ -73,7 +73,8 @@ class Application
                 $router->get('/', \App\Controllers\ConcoursController::class, 'index');
                 $router->get('/{id}', \App\Controllers\ConcoursController::class, 'show');
             })
-            ->get('/liens', \App\Controllers\LiensController::class, 'index');
+            ->get('/liens', \App\Controllers\LiensController::class, 'index')
+            ->fallback(\App\Controllers\ErrorController::class, 'notFound');
     }
 
     public function run(): void

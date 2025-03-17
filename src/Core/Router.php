@@ -10,20 +10,30 @@ enum Method: string {
 }
 
 final readonly class Route {
-    public Method $method;
+    public array $methods;
     public string $path;
     public string $controller;
     public string $action;
+    public bool $isFallback;
 
-    public function __construct(Method $method, string $path, string $controller, string $action) {
-        $this->method = $method;
+    private function __construct(?Method $method, string $path, string $controller, string $action) {
+        $this->methods = $method != null ? [$method] : [];
         $this->path = normalizePath($path);
         $this->controller = $controller;
         $this->action = $action;
+        $this->isFallback = $method === null;
+    }
+
+    public function forMethod(Method $method): bool {
+        return $this->isFallback || in_array($method, $this->methods);
     }
 
     public static function get(string $path, string $controller, string $action): self {
         return new self(Method::GET, $path, $controller, $action);
+    }
+
+    public static function fallback(?string $path, string $controller, string $action): self {
+        return new self(null, (string)$path, $controller, $action);
     }
 }
 
@@ -38,7 +48,15 @@ final readonly class CompiledRoute {
         $this->route = $route;
     }
 
-    public function match(string $path, array &$matches): bool {
+    public function match(Method $method, string $path, array &$matches): bool {
+        if ($this->route->isFallback) {
+            return true;
+        }
+
+        if (!$this->route->forMethod($method)) {
+            return false;
+        }
+
         if (preg_match($this->pattern, $path, $matches) != 0) {
             array_shift($matches);
             return true;
@@ -57,6 +75,10 @@ final readonly class CompiledRoute {
 
     public function getMethod(): Method {
         return $this->route->method;
+    }
+
+    public function isFallback(): bool {
+        return $this->route->isFallback();
     }
 }
 
@@ -99,52 +121,60 @@ class Router
         return $this->addRoute($route);
     }
 
+    public function fallback(string $controller, string $action): self
+    {
+        $route = Route::fallback($this->currentPrefix, $controller, $action);
+        return $this->addRoute($route);
+    }
+
     public function dispatch(): void
     {
-        $path = getRequestPath();
+        $method = $this->getRequestMethod();
+        $path = $this->getRequestPath();
 
         foreach ($this->compiledRoutes as $route) {
             $captures = array();
-            if ($route->match($path, $captures)) {
+            if ($route->match($method, $path, $captures)) {
                 $this->executeController($route->getController(), $route->getAction(), $captures);
                 return;
             }
         }
-
-        $this->notFound();
     }
 
-    private function executeController(string $controllerClass, string $action, array $arguments): void
+    protected function executeController(string $controllerClass, string $action, array $arguments): void
     {
         if (!class_exists($controllerClass)) {
-            $this->notFound();
+            $this->internalError();
             return;
         }
 
         $controller = new $controllerClass($this->container);
 
         if (!method_exists($controller, $action)) {
-            $this->notFound();
+            $this->internalError();
             return;
         }
 
         $controller->$action(...$arguments);
     }
 
-    private function notFound(): void
+    protected function internalError(): void
     {
-        http_response_code(404);
-
         $errorController = new \App\Controllers\ErrorController($this->container);
-        $errorController->notFound();
+        $errorController->internalError();
     }
-}
 
-function getRequestPath(): string
-{
-    $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    $path = normalizePath($path);
-    return $path;
+    protected function getRequestPath(): string
+    {
+        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $path = normalizePath($path);
+        return $path;
+    }
+
+    protected function getRequestMethod(): Method
+    {
+        return Method::from($_SERVER['REQUEST_METHOD']);
+    }
 }
 
 function normalizePath(string $path): string
