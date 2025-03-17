@@ -2,15 +2,28 @@
 
 namespace App\Core;
 
+enum Method: string {
+    case GET = 'GET';
+    case POST = 'POST';
+    case PUT = 'PUT';
+    case DELETE = 'DELETE';
+}
+
 final readonly class Route {
+    public Method $method;
     public string $path;
     public string $controller;
     public string $action;
 
-    public function __construct(string $path, string $controller, string $action) {
+    public function __construct(Method $method, string $path, string $controller, string $action) {
+        $this->method = $method;
         $this->path = normalizePath($path);
         $this->controller = $controller;
         $this->action = $action;
+    }
+
+    public static function get(string $path, string $controller, string $action): self {
+        return new self(Method::GET, $path, $controller, $action);
     }
 }
 
@@ -18,14 +31,15 @@ final readonly class CompiledRoute {
     public string $pattern;
     public Route $route;
 
-    public function __construct(string $pattern, Route $route) {
-        $this->pattern = $pattern;
+    public function __construct(Route $route) {
+        $pattern = preg_replace('/{([^}]+)}/', '(.+)', $route->path);
+
+        $this->pattern = "#^$pattern$#";
         $this->route = $route;
     }
 
     public function match(string $path, array &$matches): bool {
         if (preg_match($this->pattern, $path, $matches) != 0) {
-            // Remove first match
             array_shift($matches);
             return true;
         }
@@ -39,6 +53,10 @@ final readonly class CompiledRoute {
 
     public function getAction(): string {
         return $this->route->action;
+    }
+
+    public function getMethod(): Method {
+        return $this->route->method;
     }
 }
 
@@ -67,20 +85,18 @@ class Router
         return $this;
     }
 
-    public function addRoute(string $path, string $controller, string $action): self
+    public function addRoute(Route $route): self
     {
-        $route = new Route($this->currentPrefix . $path, $controller, $action);
-
         $this->routes[] = $route;
-        $this->compiledRoutes[] = $this->compileRoute($route);
+        $this->compiledRoutes[] = new CompiledRoute($route);
 
         return $this;
     }
 
-    private function compileRoute(Route $route): CompiledRoute
+    public function get(string $path, string $controller, string $action): self
     {
-        $pattern = preg_replace('/{([^}]+)}/', '(.+)', $route->path);
-        return new CompiledRoute("#^$pattern$#", $route);
+        $route = Route::get($this->currentPrefix . $path, $controller, $action);
+        return $this->addRoute($route);
     }
 
     public function dispatch(): void

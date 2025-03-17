@@ -64,16 +64,16 @@ class Application
     private function registerRoutes(): void
     {
         $this->router
-            ->addRoute('/', \App\Controllers\HomeController::class, 'index')
+            ->get('/', \App\Controllers\HomeController::class, 'index')
             ->group('/realisations', function(Router $router) {
-                $router->addRoute('/', \App\Controllers\RealisationsController::class, 'index');
-                $router->addRoute('/{id}', \App\Controllers\RealisationsController::class, 'show');
+                $router->get('/', \App\Controllers\RealisationsController::class, 'index');
+                $router->get('/{id}', \App\Controllers\RealisationsController::class, 'show');
             })
             ->group('/concours', function(Router $router) {
-                $router->addRoute('/', \App\Controllers\ConcoursController::class, 'index');
-                $router->addRoute('/{id}', \App\Controllers\ConcoursController::class, 'show');
+                $router->get('/', \App\Controllers\ConcoursController::class, 'index');
+                $router->get('/{id}', \App\Controllers\ConcoursController::class, 'show');
             })
-            ->addRoute('/liens', \App\Controllers\LiensController::class, 'index');
+            ->get('/liens', \App\Controllers\LiensController::class, 'index');
     }
 
     public function run(): void
