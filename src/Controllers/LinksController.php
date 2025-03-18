@@ -2,10 +2,13 @@
 
 namespace App\Controllers;
 
-use \App\Core\{Controller, View};
+use \App\Core\{Controller, View, Method};
+use \App\Core\Attributes\{Route, RouteGroup};
 
+#[RouteGroup('/liens')]
 class LinksController extends Controller
 {
+    #[Route(Method::GET, '/')]
     public function index(): View
     {
         $db = $this->container->get('db');

@@ -2,10 +2,13 @@
 
 namespace App\Controllers;
 
-use \App\Core\{Controller, View};
+use \App\Core\{Controller, View, Method};
+use \App\Core\Attributes\{Route, RouteGroup};
 
+#[RouteGroup('/concours')]
 class ConcoursController extends Controller
 {
+    #[Route(Method::GET, '/')]
     public function index(): View
     {
         $db = $this->container->get('db');
@@ -18,6 +21,7 @@ class ConcoursController extends Controller
         return $this->pageView('page', $pageData, $menuData);
     }
 
+    #[Route(Method::GET, '/{id}')]
     public function show(string $id): View
     {
         $db = $this->container->get('db');

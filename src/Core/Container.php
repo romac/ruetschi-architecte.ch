@@ -24,6 +24,11 @@ class Container
         return $this->services[$name];
     }
 
+    public function __get(string $name)
+    {
+        return $this->get($name);
+    }
+
     public function has(string $name): bool
     {
         return isset($this->services[$name]);

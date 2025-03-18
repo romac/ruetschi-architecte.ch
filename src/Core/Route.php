@@ -2,13 +2,6 @@
 
 namespace App\Core;
 
-enum Method: string {
-    case GET = 'GET';
-    case POST = 'POST';
-    case PUT = 'PUT';
-    case DELETE = 'DELETE';
-}
-
 final readonly class Route {
     public array $methods;
     public string $path;
@@ -16,7 +9,7 @@ final readonly class Route {
     public string $action;
     public bool $isFallback;
 
-    private function __construct(?Method $method, string $path, string $controller, string $action) {
+    public function __construct(?Method $method, string $path, string $controller, string $action) {
         $this->methods = $method != null ? [$method] : [];
         $this->path = normalizePath($path);
         $this->controller = $controller;

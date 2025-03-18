@@ -15,4 +15,9 @@ class Config
     {
         return $this->config[$key] ?? $default;
     }
+
+    public function __get(string $key)
+    {
+        return $this->get($key);
+    }
 }

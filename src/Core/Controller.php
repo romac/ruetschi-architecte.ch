@@ -21,7 +21,7 @@ abstract class Controller
         return $this->view("$template.twig", [
             'page' => $pageData,
             'menu' => $menuData,
-            'base_url' => $this->container->get('config')->get('base_url')
+            'base_url' => $this->container->config->base_url
         ]);
     }
 }

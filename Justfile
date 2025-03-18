@@ -1,3 +1,7 @@
 serve:
   @echo "Serving website at https://papa.orb.local"
-  @docker run --name papa --rm -e SERVER_NAME=:80 -v $PWD:/app -p 80:80 --tty dunglas/frankenphp
+  @docker run --name papa --rm -e DEBUG=1 -e SERVER_NAME=:80 -v $PWD:/app -p 80:80 --tty dunglas/frankenphp
+
+deploy branch='main':
+  @echo "Deploying branch '{{branch}}' to https://papa.orb.local"
+  @git push deploy {{branch}}

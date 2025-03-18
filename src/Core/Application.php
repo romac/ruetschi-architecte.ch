@@ -79,21 +79,25 @@ class Application
     private function registerRoutes(): void
     {
         $this->router
-            ->get('/', \App\Controllers\HomeController::class, 'index')
-            ->group('/realisations', function(Router $router) {
-                $router->get('/', \App\Controllers\RealisationsController::class, 'index');
-                $router->get('/{id}', \App\Controllers\RealisationsController::class, 'show');
-            })
-            ->group('/concours', function(Router $router) {
-                $router->get('/', \App\Controllers\ConcoursController::class, 'index');
-                $router->get('/{id}', \App\Controllers\ConcoursController::class, 'show');
-            })
-            ->get('/liens', \App\Controllers\LinksController::class, 'index')
-            ->fallback(\App\Controllers\ErrorController::class, 'notFound');
+            ->registerClass(\App\Controllers\HomeController::class)
+            ->registerClass(\App\Controllers\RealisationsController::class)
+            ->registerClass(\App\Controllers\ConcoursController::class)
+            ->registerClass(\App\Controllers\LinksController::class)
+            ->registerClass(\App\Controllers\ErrorController::class);
+    }
+
+    private function handleException(\Throwable $e): void
+    {
+        $view = $this->router->dispatchError($e);
+        $content = $view->render($this->container->get('view'));
+
+        echo $content;
     }
 
     public function run(): void
     {
+        set_exception_handler(fn($e) => $this->handleException($e));
+
         $creator = $this->container->get('server.request.creator');
         $request = $creator->fromGlobals();
 
