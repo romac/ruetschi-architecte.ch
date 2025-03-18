@@ -139,21 +139,18 @@ div#menu {
   transition: var(--transition);
 }
 
-#menu ul li.active a,
-#menu ul li.active span {
+#menu > ul > li.active > a,
+#menu > ul > li.active > span {
   background-color: var(--menu-active);
-  /* box-shadow: inset 0 -3px 0 var(--accent-color); */
 }
 
-#menu ul li a:hover,
-#menu ul li span:hover,
-#menu ul li.open a,
-#menu ul li.open span {
+#menu > ul > li:hover > a,
+#menu > ul > li:hover > span {
   background-color: var(--menu-hover);
 }
 
 /* Modern Sub menu */
-#menu ul li ul.submenu {
+#menu ul.submenu {
   position: absolute;
   z-index: 99;
   background-color: var(--bg-dark);
@@ -167,7 +164,7 @@ div#menu {
   margin-top: 0px;
 }
 
-#menu ul li.open ul.submenu {
+#menu > ul > li:hover > ul.submenu {
   display: block;
   animation: fadeIn 0.3s ease;
 }
@@ -183,7 +180,7 @@ div#menu {
   }
 }
 
-#menu ul li ul.submenu li {
+#menu ul.submenu > li {
   clear: both;
   width: 232px;
   margin-bottom: 0;
@@ -193,23 +190,22 @@ div#menu {
   border-right: none;
 }
 
-#menu ul li ul.submenu li a {
+#menu ul.submenu > li > a {
   font-size: 15px;
   width: 232px;
   text-align: center;
   padding: 8px 0;
 }
 
-#menu ul li ul.submenu li a:hover {
+#menu ul.submenu > li a:hover {
   color: var(--accent-hover) !important;
   background-color: rgba(90, 150, 162, 0.1);
   transform: none;
 }
 
-#menu ul li ul.submenu li.sub_first {
+#menu ul.submenu > li.sub_first {
   height: 5px;
   margin-bottom: 0;
-  /* background-color: var(--accent-color); */
 }
 
 /* Modern content styling */
