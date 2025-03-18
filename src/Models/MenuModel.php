@@ -19,14 +19,14 @@ class MenuModel
     {
         return [
             'active' => $this->currentPage,
-            'realisations' => $this->getPagesMenu('realisations', 'id_realisations'),
-            'concours' => $this->getPagesMenu('concours', 'id_concours')
+            'realisations' => $this->getPagesMenu('realisations'),
+            'concours' => $this->getPagesMenu('concours')
         ];
     }
 
-    private function getPagesMenu(string $table, string $idColumn): array
+    private function getPagesMenu(string $table): array
     {
-        $result = $this->db->select($table, '*', "ORDER BY $idColumn DESC");
+        $result = $this->db->select($table, '*', "ORDER BY id DESC");
 
         $output = [];
 
