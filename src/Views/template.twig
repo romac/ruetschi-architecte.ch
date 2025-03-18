@@ -64,19 +64,24 @@
         </div>
 
         <div id="footer"></div>
+    </div>
 
-        <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            document.querySelectorAll("#menu > ul > li").forEach(function(el) {
-                el.addEventListener("mouseover", function() {
-                    el.classList.add("open");
-                });
-                el.addEventListener("mouseout", function() {
-                    el.classList.remove("open");
-                });
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll("#menu > ul > li").forEach(function(el) {
+            el.addEventListener("mouseover", function() {
+                el.classList.add("open");
+            });
+            el.addEventListener("mouseout", function() {
+                el.classList.remove("open");
             });
         });
-        </script>
-    </div>
+    });
+    </script>
+
+    <noscript>
+        <img src="https://stats.romac.me/ingress/6c5c1254-8635-4cf5-948d-3fbf3712f63a/pixel.gif">
+    </noscript>
+    <script defer src="https://stats.romac.me/ingress/6c5c1254-8635-4cf5-948d-3fbf3712f63a/script.js"></script>
 </body>
 </html>
