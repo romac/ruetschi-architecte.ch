@@ -2,12 +2,14 @@
 
 $env = 'prod';
 
-if (getenv('DEBUG') === '1') {
+if (getenv('APP_ENV') === 'dev') {
     $env = 'dev';
 }
 
 return [
-    'base_url' => '//' . $_SERVER['HTTP_HOST'],
-    'db_path' => __DIR__ . '/../data/current.db',
     'env' => $env,
+    'root' => realpath(__DIR__ . '/..'),
+    'tmp_path' => realpath(__DIR__ . '/../tmp'),
+    'db_path' => realpath(__DIR__ . '/../data/current.db'),
+    'base_url' => '//' . $_SERVER['HTTP_HOST'],
 ];

@@ -6,6 +6,7 @@ use \App\Controllers\HomeController;
 use \App\Controllers\RealisationController;
 use \App\Controllers\ConcoursController;
 use \App\Controllers\LinksController;
+use \App\Core\Discovery\ControllerDiscovery;
 
 class Application
 {
@@ -14,6 +15,7 @@ class Application
     private Container $container;
     private Router $router;
     private Config $config;
+    private ControllerDiscovery $controllerDiscovery;
 
     private function __construct()
     {
@@ -21,7 +23,13 @@ class Application
         $this->container = new Container();
         $this->router = new Router($this->container);
 
+        $this->controllerDiscovery = new ControllerDiscovery(
+            $this->config->root . '/src/Controllers',
+            $this->config->tmp_path . '/controllers.cache.php'
+        );
+
         $this->registerServices();
+        $this->performDiscovery();
         $this->registerRoutes();
     }
 
@@ -78,12 +86,22 @@ class Application
 
     private function registerRoutes(): void
     {
-        $this->router
-            ->registerClass(\App\Controllers\HomeController::class)
-            ->registerClass(\App\Controllers\RealisationsController::class)
-            ->registerClass(\App\Controllers\ConcoursController::class)
-            ->registerClass(\App\Controllers\LinksController::class)
-            ->registerClass(\App\Controllers\ErrorController::class);
+        $controllers = $this->controllerDiscovery->discover();
+
+        foreach ($controllers as $controller) {
+            $this->router->registerClass($controller);
+        }
+
+        $this->router->fallback(\App\Controllers\ErrorController::class, 'notFound');
+    }
+
+    private function performDiscovery(): void
+    {
+        if ($this->config->env === 'dev') {
+            $this->controllerDiscovery->rebuildCache();
+        }
+
+        $this->controllerDiscovery->discover();
     }
 
     private function handleException(\Throwable $e): void

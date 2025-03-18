@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// If DEBUG environment variable is set to 1, display errors
-if (getenv('DEBUG') === '1') {
+// If APP_ENV environment variable is set to `dev`, display errors
+if (getenv('APP_ENV') === 'dev') {
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);

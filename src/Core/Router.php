@@ -53,12 +53,6 @@ class Router
                     $method->getName()
                 ));
             }
-
-            $fallbackAttributes = $method->getAttributes(\App\Core\Attributes\Fallback::class);
-            if (count($fallbackAttributes) > 0) {
-                $fallback = $fallbackAttributes[0]->newInstance();
-                $this->fallback($class->getName(), $method->getName());
-            }
         }
 
         return $this;
