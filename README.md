@@ -22,6 +22,8 @@ Use `just up` (or `just up dev` for development) to start in the background, `ju
 
 You can also use Compose directly: `docker compose up -d` (production), `APP_ENV=dev docker compose up -d` (development), and `docker compose down`.
 
+As interim precautions for [FrankenPHP issue #2732](https://github.com/php/frankenphp/issues/2732), Compose disables PHP session upload progress and rejects multipart form requests in Caddy before they reach PHP. This site has no upload endpoints. These precautions are not a confirmed fix; install the patched image when available with `docker compose pull && docker compose up -d --force-recreate`, then check `docker compose exec papa php -v`.
+
 ## Migration from MySQL to SQLite
 
 ### Prerequisites
