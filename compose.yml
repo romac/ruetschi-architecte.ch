@@ -6,12 +6,6 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-prod}
       SERVER_NAME: ":80"
-      # Interim upload mitigations pending the PHP security release.
-      FRANKENPHP_CONFIG: |
-        php_ini session.upload_progress.enabled Off
-      CADDY_SERVER_EXTRA_DIRECTIVES: |
-        @multipart header_regexp Content-Type (?i)multipart/form-data
-        respond @multipart "Multipart form uploads are not supported." 415
     volumes:
       # Includes the SQLite database and writable controller cache.
       - .:/app
