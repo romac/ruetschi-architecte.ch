@@ -12,11 +12,17 @@ updated to use modern PHP features and SQLite instead of the deprecated MySQL fu
 5. Added better error handling and user feedback
 6. Updated code style to follow modern PHP conventions
 
+## Running with FrankenPHP
+
+Run `just serve` for development or `just serve prod` for production-mode testing. Docker serves the repository's `public/` directory using `dunglas/frankenphp:1-php8.5-trixie` (PHP 8.5 on Debian Trixie). Each start pulls the current image to pick up PHP and FrankenPHP patch releases.
+
+The repository is mounted at `/app`, including the SQLite database at `data/current.db` and the writable controller cache in `tmp/`. PHP does not need to be installed on the host.
+
 ## Migration from MySQL to SQLite
 
 ### Prerequisites
 
-- PHP 7.4 or higher
+- PHP 8.5 (provided by the FrankenPHP Docker image)
 - SQLite3 extension enabled
 - PDO SQLite extension enabled
 
