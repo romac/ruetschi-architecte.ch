@@ -1,10 +1,10 @@
-serve env='dev':
+serve env='prod':
   @echo "Environment: {{env}}"
   @echo "Serving website at https://papa.orb.local"
   @APP_ENV={{env}} docker compose up
 
 # Start the website in the background.
-up env='dev':
+up env='prod':
   @APP_ENV={{env}} docker compose up -d
 
 # Stop the website and remove its container and network.

@@ -14,13 +14,13 @@ updated to use modern PHP features and SQLite instead of the deprecated MySQL fu
 
 ## Running with FrankenPHP
 
-Run `just serve` for development or `just serve prod` for production-mode testing. Docker Compose serves the repository's `public/` directory using `dunglas/frankenphp:1-php8.5-trixie` (PHP 8.5 on Debian Trixie). Each start pulls the current image to pick up PHP and FrankenPHP patch releases.
+Run `just serve` in production mode (the default), or `just serve dev` for development. Docker Compose serves the repository's `public/` directory using `dunglas/frankenphp:1-php8.5-trixie` (PHP 8.5 on Debian Trixie). Each start pulls the current image to pick up PHP and FrankenPHP patch releases.
 
 The repository is mounted at `/app`, including the SQLite database at `data/current.db` and the writable controller cache in `tmp/`. PHP does not need to be installed on the host.
 
-Use `just up` (or `just up prod`) to start in the background, `just down` to stop and remove the container, `just restart` to restart it, `just logs` to follow logs, and `just status` to see its status. Run PHP commands with the same runtime using, for example, `just php -v`.
+Use `just up` (or `just up dev` for development) to start in the background, `just down` to stop and remove the container, `just restart` to restart it, `just logs` to follow logs, and `just status` to see its status. Run PHP commands with the same runtime using, for example, `just php -v`.
 
-You can also use Compose directly: `docker compose up -d`, `APP_ENV=prod docker compose up -d`, and `docker compose down`.
+You can also use Compose directly: `docker compose up -d` (production), `APP_ENV=dev docker compose up -d` (development), and `docker compose down`.
 
 ## Migration from MySQL to SQLite
 

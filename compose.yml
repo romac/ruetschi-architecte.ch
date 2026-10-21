@@ -4,7 +4,7 @@ services:
     pull_policy: always
     container_name: papa
     environment:
-      APP_ENV: ${APP_ENV:-dev}
+      APP_ENV: ${APP_ENV:-prod}
       SERVER_NAME: ":80"
     volumes:
       # Includes the SQLite database and writable controller cache.
