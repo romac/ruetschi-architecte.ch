@@ -1,67 +1,37 @@
-# Ruetschi Architecte Website
+# Marc Ruetschi Architecte
 
-This is the modernized codebase for the Ruetschi Architecte website. The codebase has been
-updated to use modern PHP features and SQLite instead of the deprecated MySQL functions.
+The public portfolio is a PHP application backed by the checked-in SQLite database at
+`data/current.db`. Serve `public/` as the document root. The locked runtime requires
+PHP 8.4.1 or later in the 8.x series, PDO SQLite and the tokenizer extension. The PHP
+process needs read access to the database and write access to `tmp/` for the Go! AOP cache.
 
-## Modernization Changes
+## Run locally
 
-1. Replaced deprecated MySQL functions with PDO and SQLite
-2. Added type declarations and return types for better code quality
-3. Updated HTML to be more semantic and accessible
-4. Improved security with prepared statements instead of string concatenation
-5. Added better error handling and user feedback
-6. Updated code style to follow modern PHP conventions
+The repository includes its Composer dependencies for the existing Git-based deployment.
+To reproduce them from the lockfile and run the integration tests:
 
-## Migration from MySQL to SQLite
+```sh
+composer install
+composer test
+APP_ENV=dev php -S localhost:8080 -t public
+```
 
-### Prerequisites
+Open <http://localhost:8080/>. The existing `just serve` command runs the site with FrankenPHP.
+`APP_ENV=dev` includes escaped exception details on the error page. Production logs the
+exception and returns a generic French message.
 
-- PHP 7.4 or higher
-- SQLite3 extension enabled
-- PDO SQLite extension enabled
+## How a page is served
 
-### Steps to Migrate
+`public/index.php` converts the incoming request to PSR-7 and emits the response.
+`bootstrap.php` wires the SQLite catalogue, Go! AOP, the router and Twig.
+The router maps the home page, links page, and both portfolio sections to methods on
+`App\Controllers\Pages`. The same detail action handles réalisations and concours.
+Each project link uses the slug stored in `relations`.
 
-1. Make sure the SQLite PHP extension is enabled in your php.ini:
-   ```
-   extension=pdo_sqlite
-   extension=sqlite3
-   ```
+An action marked `#[WithNavigation]` returns a page with its template, content and active
+section. Go! AOP weaves `NavigationAspect` around those actions. The advice attaches both
+project menus when an action returns a page. A missing record falls through to the French
+404 page, which also receives the menus. The 500 page renders independently of SQLite.
 
-2. Create the data directory:
-   ```bash
-   mkdir -p data
-   chmod 755 data
-   ```
-
-3. Run the migration script to transfer data from MySQL to SQLite:
-   ```
-   php admin/migrate-to-sqlite.php
-   ```
-
-4. Verify the SQLite database was created in the `data/` directory.
-
-5. If you need to initialize a new empty SQLite database (without migrating data):
-   ```bash
-   cd data
-   sqlite3 ruetschi-architecte.db < init-sqlite.sql
-   ```
-
-### Database Structure
-
-The SQLite database has the following tables:
-
-- `CONCOURS`: Architecture competitions
-- `LIENS`: Links to external websites
-- `PAGES`: Content pages for the website
-- `REALISATIONS`: Completed architectural projects
-- `RELATIONS`: Routing relationships between URLs and content
-
-## Admin Panel
-
-The admin panel is located at `/admin/` and provides the following features:
-
-- List, add, edit and delete projects
-- List, add, edit and delete competitions
-- Manage content pages
-- Manage external links
+Only `src/Controllers/` is woven. Generated PHP lives under `tmp/aop/`. The kernel checks
+source freshness so an in-place update of a controller or aspect takes effect on the next request.
