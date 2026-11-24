@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-// If APP_ENV environment variable is set to `dev`, display errors
-if (getenv('APP_ENV') === 'dev') {
-    ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Nyholm\Psr7Server\ServerRequestCreator;
 
-    ini_set("html_errors", "1");
-    ini_set("error_prepend_string", "<pre style='color: #333; font-face:JetBrains Mono; font-size:12pt;'>");
-    ini_set("error_append_string ", "</pre>");
-} else {
-    ini_set('display_errors', '0');
-    ini_set('display_startup_errors', '0');
-    error_reporting(0);
+ini_set('display_errors', getenv('APP_ENV') === 'dev' ? '1' : '0');
+
+try {
+    $application = require dirname(__DIR__) . '/bootstrap.php';
+    $factory = new Psr17Factory();
+    $request = (new ServerRequestCreator($factory, $factory, $factory, $factory))->fromGlobals();
+    $response = $application->handle($request);
+
+    http_response_code($response->getStatusCode());
+    foreach ($response->getHeaders() as $name => $values) {
+        foreach ($values as $value) {
+            header($name . ': ' . $value, false);
+        }
+    }
+    echo $response->getBody();
+} catch (Throwable $error) {
+    // Bootstrap and the error template can also fail.
+    error_log((string) $error);
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=UTF-8');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
+        echo 'Une erreur interne est survenue.';
+    }
 }
-
-define('APP_ROOT', dirname(__DIR__));
-
-// Load Composer autoloader
-require_once APP_ROOT . '/vendor/autoload.php';
-
-// Error reporting
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-// Initialize the application
-$app = App\Core\Application::getInstance();
-$app->run();
