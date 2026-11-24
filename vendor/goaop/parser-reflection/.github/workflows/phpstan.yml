@@ -1,0 +1,38 @@
+name: "PHPStan analysis"
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  # Manual runs, e.g. on master after a cascade merge, whose push does not trigger workflows
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: "PHPStan analysis - PHP8.4"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
+      - name: "Install PHP"
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          ini-values: memory_limit=-1
+          tools: composer:v2
+      - name: "Cache dependencies"
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.composer/cache
+            vendor
+          key: "php-8.4"
+          restore-keys: "php-8.4"
+      - name: "Install dependencies"
+        run: "composer install --no-interaction --no-progress"
+      - name: "Static analysis"
+        run: "vendor/bin/phpstan analyze --memory-limit=1G"

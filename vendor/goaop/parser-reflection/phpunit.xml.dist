@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd" colors="true" bootstrap="./vendor/autoload.php">
+  <testsuites>
+    <testsuite name="Parser Reflection Test Suite">
+      <directory>./tests/</directory>
+    </testsuite>
+  </testsuites>
+  <source>
+    <include>
+      <directory>./src/</directory>
+    </include>
+  </source>
+  <php>
+    <ini name="memory_limit" value="1536M" />
+    <ini name="error_reporting" value="E_ALL" />
+    <ini name="display_errors" value="1" />
+    <ini name="display_startup_errors" value="1" />
+  </php>
+</phpunit>

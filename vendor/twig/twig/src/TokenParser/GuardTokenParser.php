@@ -26,15 +26,21 @@ final class GuardTokenParser extends AbstractTokenParser
     {
         $stream = $this->parser->getStream();
         $typeToken = $stream->expect(Token::NAME_TYPE);
-        if (!\in_array($typeToken->getValue(), ['function', 'filter', 'test'])) {
+        if (!\in_array($typeToken->getValue(), ['function', 'filter', 'test'], true)) {
             throw new SyntaxError(\sprintf('Supported guard types are function, filter and test, "%s" given.', $typeToken->getValue()), $typeToken->getLine(), $stream->getSourceContext());
         }
         $method = 'get'.$typeToken->getValue();
 
         $nameToken = $stream->expect(Token::NAME_TYPE);
+        $name = $nameToken->getValue();
+        if ('test' === $typeToken->getValue() && $stream->test(Token::NAME_TYPE)) {
+            // try 2-words tests
+            $name .= ' '.$stream->getCurrent()->getValue();
+            $stream->next();
+        }
 
         try {
-            $exists = null !== $this->parser->getEnvironment()->$method($nameToken->getValue());
+            $exists = null !== $this->parser->getEnvironment()->$method($name);
         } catch (SyntaxError) {
             $exists = false;
         }
@@ -49,11 +55,15 @@ final class GuardTokenParser extends AbstractTokenParser
         $else = new EmptyNode();
         if ('else' === $stream->next()->getValue()) {
             $stream->expect(Token::BLOCK_END_TYPE);
-            $else = $this->parser->subparse([$this, 'decideGuardEnd'], true);
+            if ($exists) {
+                $this->parser->subparseIgnoreUnknownTwigCallables([$this, 'decideGuardEnd'], true);
+            } else {
+                $else = $this->parser->subparse([$this, 'decideGuardEnd'], true);
+            }
         }
         $stream->expect(Token::BLOCK_END_TYPE);
 
-        return new Nodes([$exists ? $body : $else]);
+        return new Nodes([$exists ? $body : $else], $token->getLine());
     }
 
     public function decideGuardFork(Token $token): bool
