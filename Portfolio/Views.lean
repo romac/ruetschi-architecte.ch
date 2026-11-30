@@ -1,66 +1,93 @@
-import Html
+import Lean.Data.Html
 import Portfolio.Catalogue
 
 /-! Shared layout, navigation, and page content. -/
 
-open Html
+open Lean (Html)
 
-def submenu (s : PortfolioSection) (active : String) : Node .listItem := Id.run do
+private def activeClass (isActive : Bool) : Option (String × String) :=
+  if isActive then some ("class", "active") else none
+
+def submenu (s : PortfolioSection) (active : String) : Html :=
   let path := "/" ++ s.overview.url ++ "/"
-  let spacer := li [" "] {class_ := "sub_first"}
+  let spacer := html%{<li class="sub_first">&nbsp;</li>}
   let items := (s.entries.filter (·.canonical)).map fun project =>
-    li [a {href := path ++ project.url ++ "/"} [Node.text project.short_title]]
-  let overviewLink := li [a {href := path, class_ := "list"} [Node.text ("Liste des " ++ s.overview.title)]]
-  return li [span [Node.text s.overview.title], ul ([spacer, overviewLink, spacer] ++ items) {class_ := "submenu"}]
-    {class_ := if active == s.overview.url then some "active" else none}
+    html%{<li><a href={path ++ project.url ++ "/"}>{project.short_title}</a></li>}
+  html%{<li {... activeClass (active == s.overview.url)}>
+    <span>{s.overview.title}</span>
+    <ul class="submenu">
+      {spacer}
+      <li><a href={path} class="list">Liste des {s.overview.title}</a></li>
+      {spacer}{items}
+    </ul>
+  </li>}
 
 private def siteName := "marc ruetschi architecte epfl - sia"
 
-private def navigation (sections : List PortfolioSection) (active : String) : Node .flow :=
-  let home := li [a {href := "/"} ["accueil"]] {class_ := if active == "accueil" then "active first" else "first"}
-  let links := li [a {href := "/liens/"} ["liens"]] {class_ := if active == "liens" then some "active" else none}
-  ul ([home] ++ sections.map (submenu · active) ++ [links])
+private def navigation (sections : List PortfolioSection) (active : String) : Html :=
+  let homeClass := if active == "accueil" then "active first" else "first"
+  html%{<ul>
+    <li class={homeClass}><a href="/">accueil</a></li>
+    {sections.map (submenu · active)}
+    <li {... activeClass (active == "liens")}><a href="/liens/">liens</a></li>
+  </ul>}
 
-private def pageHead (pageTitle : String) : Node .flow :=
-  let metadata := fun (name value : String) => meta_ [("name", name), ("content", value)]
+private def pageHead (pageTitle : String) : Html :=
   let fullTitle := if pageTitle == "home" then siteName else siteName ++ " : " ++ pageTitle
-  head [meta_ [("charset", "utf-8")], title fullTitle,
-    base {href := "/"}, metadata "viewport" "width=device-width, initial-scale=1.0",
-    metadata "copyright" "Copyright, Marc Ruetschi, 2009",
-    metadata "description" "Depuis sa fondation en 1986, l'atelier d'architecture a réalisé plus de 30 ouvrages pour des maîtres de l'ouvrage privés et publics.",
-    metadata "keywords" "marc,ruetschi,architecte,architecture,lausanne,vaud,suisse,atelier,bureau",
-    metadata "rating" "General", metadata "robots" "all", link {href := "/styles.css", rel := "stylesheet"}]
+  html%{<head>
+    <meta charset="utf-8"/>
+    <title>{fullTitle}</title>
+    <base href="/"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="copyright" content="Copyright, Marc Ruetschi, 2009"/>
+    <meta name="description" content="Depuis sa fondation en 1986, l'atelier d'architecture a réalisé plus de 30 ouvrages pour des maîtres de l'ouvrage privés et publics."/>
+    <meta name="keywords" content="marc,ruetschi,architecte,architecture,lausanne,vaud,suisse,atelier,bureau"/>
+    <meta name="rating" content="General"/>
+    <meta name="robots" content="all"/>
+    <link rel="stylesheet" href="/styles.css"/>
+  </head>}
 
-private def pageBody (menu : Node .flow) (content : List (Node .flow)) : Node .flow :=
+private def pageBody (menu content : Html) : Html :=
   let stats := "https://stats.romac.me/ingress/6c5c1254-8635-4cf5-948d-3fbf3712f63a/"
-  body [
-    div [div [h1 [Node.text siteName]] {id := "title"}, div [" "] {id := "header"},
-      div [menu] {id := "menu"}, div content {id := "content"}, div [] {id := "footer"}] {id := "container"},
-    script {src := "/menu.js"}, noscript [img {src := stats ++ "pixel.gif", alt := ""}],
-    script {src := stats ++ "script.js"} [("defer", "")]]
+  html%{<body>
+    <div id="container">
+      <div id="title"><h1>{siteName}</h1></div>
+      <div id="header">&nbsp;</div>
+      <div id="menu">{menu}</div>
+      <div id="content">{content}</div>
+      <div id="footer"></div>
+    </div>
+    <script src="/menu.js"></script>
+    <noscript><img src={stats ++ "pixel.gif"} alt=""/></noscript>
+    <script src={stats ++ "script.js"} defer></script>
+  </body>}
 
-def layout (sections : List PortfolioSection) (active pageTitle : String) (content : List (Node .flow)) : String :=
-  document [pageHead pageTitle, pageBody (navigation sections active) content] (lang := "fr")
+def layout (sections : List PortfolioSection) (active pageTitle : String) (content : Html) : String :=
+  let page := html%{<html lang="fr">{pageHead pageTitle}{pageBody (navigation sections active) content}</html>}
+  "<!DOCTYPE html>" ++ page.render
 
-def linkGroup (group : LinkGroup) : IO (Node .flow) := do
+def linkGroup (group : LinkGroup) : IO Html := do
   let links : List Sublink ← decode group.links
-  let items := links.map fun item =>
-    div [span [Node.text (item.label ++ ":")] {class_ := "link_label"}, " ",
-         span [a {href := item.url} [Node.text item.content]] {class_ := "link_link"}] {class_ := "link_link_item"}
-  return div [
-    div [img {src := "images/" ++ group.image_url, alt := group.title, title := group.title},
-         h3 [Node.text group.title]] {class_ := "left_side"},
-    div items {class_ := "right_side"}] {class_ := "link_item"}
+  let items := links.map fun item => html%{<div class="link_link_item">
+    <span class="link_label">{item.label}:</span> <span class="link_link"><a href={item.url}>{item.content}</a></span>
+  </div>}
+  return html%{<div class="link_item">
+    <div class="left_side">
+      <img src={"images/" ++ group.image_url} alt={group.title} title={group.title}/>
+      <h3>{group.title}</h3>
+    </div>
+    <div class="right_side">{items}</div>
+  </div>}
 
 -- Overview bodies and project descriptions contain trusted editorial HTML.
-def overviewContent (page : Overview) : List (Node .flow) :=
-  [.unsafeRaw page.content]
+def overviewContent (page : Overview) : Html :=
+  .raw page.content
 
-def projectContent (project : Project) : List (Node .flow) :=
-  [h2 [Node.text project.long_title], img {
-     id := "illus", src := "images/" ++ project.image_url, alt := project.long_title, title := project.long_title},
-    div [.unsafeRaw project.description] {id := "description"}]
+def projectContent (project : Project) : Html :=
+  html%{<h2>{project.long_title}</h2>
+    <img src={"images/" ++ project.image_url} alt={project.long_title} id="illus" title={project.long_title}/>
+    <div id="description">{Html.raw project.description}</div>}
 
-def notFoundContent : List (Node .flow) :=
-  [h2 ["Page non trouvée!"], p ["La page que vous avez demandée n'existe pas!", br, br,
-    a {href := "/"} ["Retour à l'accueil"], "."]]
+def notFoundContent : Html :=
+  html%{<h2>Page non trouvée!</h2>
+    <p>La page que vous avez demandée n'existe pas!<br/><br/><a href="/">Retour à l'accueil</a>.</p>}

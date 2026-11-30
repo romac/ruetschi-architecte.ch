@@ -3,11 +3,6 @@ version = "0.1.0"
 defaultTargets = ["portfolio"]
 
 [[require]]
-name = "html"
-git = "https://github.com/paulbutcher/lean-html"
-rev = "v0.10.0"
-
-[[require]]
 name = "leansqlite"
 git = "https://github.com/leanprover/leansqlite"
 rev = "v4.36.0"
