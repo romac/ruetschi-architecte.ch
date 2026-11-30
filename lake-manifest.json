@@ -1,0 +1,16 @@
+{"version": "1.2.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url": "https://github.com/paulbutcher/lean-html",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "56d842fe8b1f05028b0b5083fc25270235f19857",
+   "name": "html",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "v0.10.0",
+   "inherited": false,
+   "configFile": "lakefile.lean"}],
+ "name": "portfolio",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

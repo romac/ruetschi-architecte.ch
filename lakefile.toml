@@ -1,0 +1,12 @@
+name = "portfolio"
+version = "0.1.0"
+defaultTargets = ["portfolio"]
+
+[[require]]
+name = "html"
+git = "https://github.com/paulbutcher/lean-html"
+rev = "v0.10.0"
+
+[[lean_exe]]
+name = "portfolio"
+root = "Main"
