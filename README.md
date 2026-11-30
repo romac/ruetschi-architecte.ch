@@ -13,8 +13,20 @@ just serve
 
 `just build` generates the site in a temporary directory, then mirrors it into `dist/`, removing obsolete generated routes. Treat `dist/` as generated output. To generate directly into a new or empty directory, run `lake exe portfolio DIRECTORY`. The preview uses Python 3 and serves the site at <http://127.0.0.1:8080/>.
 
+## Source guide
+
+| To change | Start here |
+| --- | --- |
+| Page text, project details, slugs, or external links | [data/current.db](data/current.db) |
+| Catalogue queries and row types | [Portfolio/Catalogue.lean](Portfolio/Catalogue.lean) |
+| Page structure, navigation, or metadata | [Portfolio/Views.lean](Portfolio/Views.lean) |
+| Which pages and files the generator writes | [Portfolio/Main.lean](Portfolio/Main.lean) |
+| Styling, photographs, or hover menus | [public/styles.css](public/styles.css), [public/images/](public/images/), [public/menu.js](public/menu.js) |
+
+For example, a row in `realisations` supplies a project's title, description, and image. The `projects` query joins it to `relations` to find its public slugs. For each slug, `writeProject` renders the project with the shared layout and writes `dist/realisations/<slug>/index.html`. Historical slugs therefore keep working. The menu links to the earliest relation for each project and lists projects by descending project ID. The `concours` section follows the same rules.
+
+Overview bodies and project descriptions contain trusted HTML. The renderer escapes ordinary text fields such as titles and menu labels.
+
 ## Publish
 
 Publish the contents of `dist/` at the domain root. Enable directory indexes and configure the host to serve `/404.html` with HTTP status 404 for missing paths. Lean and SQLite are build-time dependencies. Rebuild after editing the catalogue or assets.
-
-Both portfolio menus use the first relation for each project in descending project order. All project slugs, including historical aliases, receive their own page. Overview content and project descriptions are trusted HTML from the catalogue.
