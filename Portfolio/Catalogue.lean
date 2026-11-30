@@ -53,3 +53,11 @@ def overviews (db : SQLite) : IO (List Overview) :=
 
 def linkGroups (db : SQLite) : IO (List LinkGroup) :=
   query db "SELECT title, image_url, links FROM liens ORDER BY id"
+
+def findOverview (pages : List Overview) (slug : String) : IO Overview := do
+  let some page := pages.find? (·.url == slug) | throw (IO.userError s!"Missing page: {slug}")
+  return page
+
+def loadSections (db : SQLite) (pages : List Overview) : IO (List PortfolioSection) :=
+  ["realisations", "concours"].mapM fun slug => do
+    return ⟨← findOverview pages slug, ← projects db slug⟩
